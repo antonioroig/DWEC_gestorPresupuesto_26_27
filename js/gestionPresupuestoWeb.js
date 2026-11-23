@@ -118,7 +118,8 @@ export function mostrarGastoWeb(idElemento, gasto) {
 
     const divFecha = document.createElement("div");
     divFecha.className = "gasto-fecha";
-    divFecha.textContent = gasto.fecha;
+    let date = new Date(gasto.fecha)
+    divFecha.textContent =date.toLocaleDateString('es')
     divGasto.appendChild(divFecha);
 
     const divValor = document.createElement("div");
