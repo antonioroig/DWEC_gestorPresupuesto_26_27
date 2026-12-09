@@ -169,23 +169,21 @@ function nuevoGastoWebFormulario(gasto){
     let clone = plantillaFormulario.content.cloneNode(true);
 
     let formulario = clone.querySelector("form")
+        
+    formulario.addEventListener("submit",function(event){
+        evento.preventDefault()
+        let form = event.currentTarget
+        let descripcion = form.elements.descripcion.value
+        let valor = Number(form.elements.valor.value)
+        let fecha 
+    })
 
-    let formularioDescripcion = clone.querySelector(".descripcion").value
-    formularioDescripcion.textContent = gasto.descripcion
+    
 
-    let formularioValor = clone.querySelector(".valor").value
-    formularioValor.textContent = gasto.valor
 
-    let formularioFecha = clone.querySelector(".fecha").value
-    formularioFecha.textContent = new Date(gasto.fecha).toLocaleDateString('es')
 
-    let formularioEtiqueta = clone.querySelector(".etiquetas").value
-    for(let etiqueta of gasto.etiqueta){
-        formularioEtiqueta.textContent = etiqueta
-    }
-
-    let botonEnviar = clone.querySelector(".cancelar")
 }
+
 
 
 export{
