@@ -188,6 +188,27 @@ function BorrarEtiquetasHandle(){
         repintar();
     }
 }
+
+function nuevoGastoWebFormulario(event) {
+   
+    let plantillaFormulario = document.getElementById("formulario-template").content.cloneNode(true);
+    var formulario = plantillaFormulario.querySelector("form");
+
+    
+    formulario.addEventListener("submit", SubmitFormHandle);
+
+    
+    let cancelarHandler = new CancelarFormHandle();
+    cancelarHandler.formulario = formulario;
+    cancelarHandler.botonAnyadir = event.currentTarget;
+    formulario.querySelector("cancelar").addEventListener("click", cancelarHandler);
+
+    event.currentTarget.setAttribute("disabled", "");
+
+    document.getElementById("controlesprincipales").append(plantillaFormulario);
+}
+
+
 export{
     mostrarDatoEnId,
     mostrarGastosAgrupadosWeb,
@@ -195,4 +216,5 @@ export{
     repintar,
     actualizarPresupuestoWeb,
     nuevoGastoWeb,
+    nuevoGastoWebFormulario
 }
