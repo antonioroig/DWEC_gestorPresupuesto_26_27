@@ -249,6 +249,10 @@ function nuevoGastoWebFormulario() {
 
   document.getElementById("controlesprincipales").appendChild(plantillaFormulario);
 }
+let btnAnyadirGastoFormulario = document.getElementById("anyadirgasto-formulario");
+if (btnAnyadirGastoFormulario) {
+  btnAnyadirGastoFormulario.addEventListener("click", nuevoGastoWebFormulario);
+}
 
 export{
     mostrarDatoEnId,
