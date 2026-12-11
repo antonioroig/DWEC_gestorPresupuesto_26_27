@@ -1,3 +1,4 @@
+import { cloneElement } from 'react';
 import * as gp from './gestionPresupuesto.js';
 
 function mostrarDatoEnId(idElemento, valor){
@@ -163,25 +164,54 @@ function BorrarEtiquetasHandle(){
         repintar()
     }
 }
-function nuevoGastoWebFormulario(gasto){
+function nuevoGastoWebFormulario(event){
     let plantillaFormulario = document.getElementById("formulario-template")
 
     let clone = plantillaFormulario.content.cloneNode(true);
 
-    let formulario = clone.querySelector("form")
-        
-    formulario.addEventListener("submit",function(event){
-        evento.preventDefault()
-        let form = event.currentTarget
-        let descripcion = form.elements.descripcion.value
-        let valor = Number(form.elements.valor.value)
-        let fecha 
-    })
-
+    let form = clone.querySelector("form")
     
+    let btnAnyadir = event.currentTarget
 
+    form.addEventListener('submit',submitForm)
 
+    let btnCancelar = form.querySelector('button.cancelar')
 
+    let miCancelar = new CancelarHandleFormulario()
+    miCancelar.form = form
+    miCancelar.btnAnyadir = btnAnyadir
+
+    btnCancelar.addEventListener('click',miCancelar)
+
+    btnAnyadir.setAttribute('disabled','')
+
+    let controles = document.getElementById('controlesprincipales')
+    controles.append(plantillaFormulario)
+}
+
+function CancelarHandleFormulario(){
+    this.handleEvent = function(event){
+        this.form.remove()
+        this.btnAnyadir.removeAttribute('disabled')
+    }
+}
+document.getElementById("anyadirgasto-formulario").addEventListener("click",nuevoGastoWebFormulario)
+
+function submitForm(event){
+    event.preventDefault()
+    let form = event.currentTarget
+
+    let descripcion = form.elements.descripcion.value
+    let valor = Number(form.elements.valor.value)
+    let fecha = form.elements.fecha.value
+    let etiqueta = form.elements.etiquetas.value.split(',')
+
+    let nuevoGasto = new gp.CrearGasto(descripcion,valor,fecha,...etiqueta)
+    gp.anyadirGasto(nuevoGasto)
+
+    repintar()
+
+    document.getElementById('anyadirgasto-formulario').addEventListener("click",nuevoGastoWebFormulario)
 }
 
 
@@ -196,5 +226,5 @@ export{
     EditarHandle,
     BorrarHandle,
     BorrarEtiquetasHandle, 
-    nuevoGastoWebFormulario 
+    nuevoGastoWebFormulario
 }
