@@ -210,8 +210,7 @@ function manejarSubmit(event){
 function CancelarFormHandle(){
     this.handleEvent = function(event){
         this.formulario.remove();
-
-        event.currentTarget.disabled = false;
+        this.boton.disabled = false;
     }
 }
 function nuevoGastoWebFormulario() {
@@ -223,7 +222,7 @@ function nuevoGastoWebFormulario() {
 
     let cancelarHandler = new CancelarFormHandle();
     cancelarHandler.formulario = formulario;
-    cancelarHandler.botonAnyadir = event.currentTarget;
+    cancelarHandler.boton = document.getElementById("anyadirgasto-formulario");
     formulario.querySelector("button.cancelar").addEventListener("click", cancelarHandler);
 
     document.getElementById("anyadirgasto-formulario").disabled = true;
@@ -231,6 +230,7 @@ function nuevoGastoWebFormulario() {
 }
 
 document.getElementById("anyadirgasto-formulario").addEventListener("click", nuevoGastoWebFormulario);
+
 export{
     mostrarDatoEnId,
     mostrarGastosAgrupadosWeb,
