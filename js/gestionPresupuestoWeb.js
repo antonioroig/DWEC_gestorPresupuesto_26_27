@@ -156,7 +156,7 @@ function EditarHandle(){
         repintar();
     };
 
-    
+
 }
 
 function BorrarHandle() {
@@ -173,6 +173,50 @@ function BorrarEtiquetasHandle() {
     };
 }
 
+function CancelarFormularioHandle() {
+    this.handleEvent = function (event) {
+        this.formulario.remove();
+        this.botonAnyadir.removeAttribute("disabled");
+    };
+}
+
+function enviarGastoFormularioHandle(event) {
+    event.preventDefault();
+
+    let formulario = event.currentTarget;
+    let descripcion = formulario.elements.descripcion.value;
+    let valor = Number(formulario.elements.valor.value);
+    let fecha = formulario.elements.fecha.value;
+    let etiquetas = formulario.elements.etiquetas.value.split(",");
+
+    let gasto = new gp.CrearGasto(descripcion, valor, fecha, ...etiquetas);
+    gp.anyadirGasto(gasto);
+
+    repintar();
+
+    document.getElementById("anyadirgasto-formulario").removeAttribute("disabled");
+}
+
+function nuevoGastoWebFormulario(event) {
+    let plantillaFormulario = document.getElementById("formulario-template").content.cloneNode(true);
+    var formulario = plantillaFormulario.querySelector("form");
+
+    formulario.addEventListener("submit", enviarGastoFormularioHandle);
+
+    let botonCancelar = formulario.querySelector("button.cancelar");
+    let cancelarObjeto = new CancelarFormularioHandle();
+    cancelarObjeto.formulario = formulario;
+    cancelarObjeto.botonAnyadir = event.currentTarget;
+    botonCancelar.addEventListener("click", cancelarObjeto);
+
+    event.currentTarget.setAttribute("disabled", "");
+    document.getElementById("controlesprincipales").append(plantillaFormulario);
+}
+
+let anyadirgastoFormularioBoton = document.getElementById("anyadirgasto-formulario");
+anyadirgastoFormularioBoton.addEventListener("click", nuevoGastoWebFormulario);
+
+
 export{
     mostrarDatoEnId,
     mostrarGastoWeb,
@@ -182,5 +226,6 @@ export{
     nuevoGastoWeb,
     EditarHandle,
     BorrarHandle,
-    BorrarEtiquetasHandle
+    BorrarEtiquetasHandle,
+    CancelarFormularioHandle
 }
