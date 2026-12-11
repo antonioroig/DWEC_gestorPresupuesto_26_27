@@ -169,8 +169,8 @@ function BorrarEtiquetasHandle(){
     }
 }
 
-function segundosADDMMAAAA(segundos) {
-  const fecha = new Date(segundos);
+function segundosADDMMAAAA(milisegundos) {
+  const fecha = new Date(milisegundos);
 
   const dia = String(fecha.getDate()).padStart(2, "0");
   const mes = String(fecha.getMonth() + 1).padStart(2, "0");
@@ -179,6 +179,31 @@ function segundosADDMMAAAA(segundos) {
   return `${dia}/${mes}/${anio}`;
 }
 
+function nuevoGastoWebFormulario(event){
+    event.preventDefault();
+    event.currentTarget.disabled = true;
+    let plantillaFormulario = document.getElementById("formulario-template").content.cloneNode(true);
+    let formulario = plantillaFormulario.querySelector("form");
+    let divControles = document.getElementById("controlesprincipales");
+    divControles.append(formulario);
+
+    let desc = formulario.elements.descripcion.value;
+    let valor = Number(formulario.elements.valor.value);
+    let fecha = Date.parse(formulario.elements.fecha.value);
+    let etiquetas = formulario.elements.etiquetas.value;
+
+    let nuevoGasto = new gp.CrearGasto(desc, valor, fecha, etiquetas);
+    gp.anyadirGasto(nuevoGasto);
+   
+    repintar();
+}
+let botonForm = document.getElementById("anyadirgasto-formulario");
+botonForm.addEventListener("click", nuevoGastoWebFormulario);
+
+
+function cancelarHandle(){
+    
+}
 export {
     mostrarDatoEnId,
     mostrarGastoWeb,
