@@ -233,6 +233,17 @@ function nuevoGastoWebFormulario()
         let botonAnyadir = document.getElementById("anyadirgasto-formulario");
         botonAnyadir.removeAttribute("disabled");
     });
+
+    let botonAnyadir = document.getElementById("anyadirgasto-formulario");
+    let botonCancelar = formulario.querySelector("button.cancelar");
+
+    let manejadorCancelar = new ManejadorCancelar();
+    manejadorCancelar.formulario = formulario;
+    manejadorCancelar.botonAnyadir = botonAnyadir;
+
+    botonCancelar.addEventListener("click", manejadorCancelar);
+
+    botonAnyadir.disabled = true;
     document.getElementById("contenedor-formularios").appendChild(plantillaFormulario);
 }
 
@@ -242,19 +253,6 @@ function ManejadorCancelar() {
     this.botonAnyadir.removeAttribute("disabled");
   };
 }
-
-/*let botonCancelar = formulario.querySelector("button.cancelar");
-let manejadorCancelar = new ManejadorCancelar();
-
-manejadorCancelar.formulario = formulario;
-manejadorCancelar.botonAnyadir = botonAnyadir;
-
-botonCancelar.addEventListener("click", manejadorCancelar);
-
-let botonAnyadir = document.getElementById("anyadirgasto-formulario");
-botonAnyadir.disabled = true;
-
-*/
 
 export{
     mostrarDatoEnId,
