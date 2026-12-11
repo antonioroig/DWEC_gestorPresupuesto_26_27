@@ -189,47 +189,48 @@ function BorrarEtiquetasHandle(){
     }
 }
 
+function manejarSubmit(event){
+    event.preventDefault()
+
+    let formulario = event.currentTarget;
+
+    let descripcion = formulario.descripcion.value;
+    let valor = Number(formulario.valor.value);
+    let fecha = formulario.fecha.value;
+    let etiquetas = formulario.etiquetas.value;
+
+    let gasto = new gp.CrearGasto(descripcion, valor, fecha, ...etiquetas.split(","))
+    gp.anyadirGasto(gasto)
+
+    repintar();
+
+    document.getElementById("anyadirgasto-formulario").disabled = false;
+}
+
+function CancelarFormHandle(){
+    this.handleEvent = function(event){
+        this.formulario.remove();
+
+        event.currentTarget.disabled = false;
+    }
+}
 function nuevoGastoWebFormulario() {
     
     let plantillaFormulario = document.getElementById("formulario-template").content.cloneNode(true);
     let formulario = plantillaFormulario.querySelector("form");
     
-    formulario.addEventListener("submit", function(event){
-        event.preventDefault()
-
-        let formulario = event.currentTarget;
-
-        let descripcion = formulario.descripcion.value;
-        let valor = formulario.valor.value;
-        let fecha = formulario.fecha.value;
-        let etiquetas = formulario.etiquetas.value;
-
-        let gasto = new gp.CrearGasto(descripcion, valor, fecha, ...etiquetas)
-        gp.anyadirGasto(gasto)
-
-        repintar();
-
-        document.getElementById("anyadirgasto-formulario").disabled = false;
-    });
+    formulario.addEventListener("submit", manejarSubmit)
 
     let cancelarHandler = new CancelarFormHandle();
     cancelarHandler.formulario = formulario;
     cancelarHandler.botonAnyadir = event.currentTarget;
     formulario.querySelector("button.cancelar").addEventListener("click", cancelarHandler);
 
-    event.currentTarget.setAttribute("disabled", "");
-
+    document.getElementById("anyadirgasto-formulario").disabled = true;
     document.getElementById("controlesprincipales").append(plantillaFormulario);
-
-    function CancelarFormHandle(){
-        this.handleEvent = function(event){
-            this.formulario.remove();
-
-            event.currentTarget.disabled = false;
-        }
-    }
 }
 
+document.getElementById("anyadirgasto-formulario").addEventListener("click", nuevoGastoWebFormulario);
 export{
     mostrarDatoEnId,
     mostrarGastosAgrupadosWeb,
