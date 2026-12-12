@@ -47,6 +47,17 @@ const botonEditar = document.createElement("button");
 
     divGasto.append(botonEditar);
 
+    const botonBorrar = document.createElement("button");
+    botonBorrar.type = "button";
+    botonBorrar.textContent = "Borrar";
+    botonBorrar.className = "gasto-borrar";
+
+    const manejadorBorrar = new BorrarHandle();
+    manejadorBorrar.gasto = gasto;
+    botonBorrar.addEventListener("click", manejadorBorrar);
+
+    divGasto.append(botonBorrar);
+
 elementoGasto.append(divGasto);
 }
 
@@ -140,6 +151,13 @@ function EditarHandle() {
         this.gasto.actualizarFecha(fecha);
         this.gasto.anyadirEtiquetas(...etiquetas);
 
+        repintar();
+    };
+}
+
+function BorrarHandle() {
+    this.handleEvent = function () {
+        gP.borrarGasto(this.gasto.id);
         repintar();
     };
 }
