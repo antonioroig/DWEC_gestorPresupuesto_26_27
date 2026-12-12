@@ -112,6 +112,27 @@ function nuevoGastoWeb(){
 let botonAnyadir = document.getElementById("anyadirgasto");
 botonAnyadir.addEventListener("click", nuevoGastoWeb);
 
+function EditarHandle() {
+    this.handleEvent = function () {
+        let descripcion = prompt("Introduce una descripción:", this.gasto.descripcion);
+
+        let valor = prompt("Introduce un valor:", this.gasto.valor);
+        let valorNumerico = Number(valor);
+
+        let fecha = prompt("Introduce una fecha:", this.gasto.fecha);
+
+        let etiquetasTexto = prompt("Introduce unas etiquetas:", this.gasto.etiquetas);
+        let etiquetas = etiquetasTexto.split(",");
+
+        this.gasto.actualizarDescripcion(descripcion);
+        this.gasto.actualizarValor(valorNumerico);
+        this.gasto.actualizarFecha(fecha);
+        this.gasto.anyadirEtiquetas(...etiquetas);
+
+        repintar();
+    };
+}
+
 export{
     mostrarDatoEnId,
     mostrarGastoWeb,
