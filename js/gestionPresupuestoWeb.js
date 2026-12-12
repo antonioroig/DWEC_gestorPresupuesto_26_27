@@ -80,6 +80,11 @@ function repintar(){
     mostrarDatoEnId("presupuesto", gP.mostrarPresupuesto());
     mostrarDatoEnId("gastos-totales", gP.calcularTotalGastos());
     mostrarDatoEnId("balance-total", gP.calcularBalance());
+    let borrarGasto = document.getElementById("listado-gastos-completo");
+    borrarGasto.innerHTML = "";
+    for (let gasto of gP.listarGastos()) {
+        mostrarGastoWeb("listado-gastos-completo", gasto);
+    }
 }
 
 export{
