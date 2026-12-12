@@ -87,6 +87,17 @@ function repintar(){
     }
 }
 
+function actualizarPresupuestoWeb() {
+    let valor = prompt("Introduce un presupuesto:");
+    let presupuesto = Number(valor);
+
+    gP.actualizarPresupuesto(presupuesto);
+    repintar();
+}
+
+let botonActualizar = document.getElementById("actualizarpresupuesto");
+botonActualizar.addEventListener("click", actualizarPresupuestoWeb);
+
 export{
     mostrarDatoEnId,
     mostrarGastoWeb,
