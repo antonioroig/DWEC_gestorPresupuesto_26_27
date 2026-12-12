@@ -98,6 +98,20 @@ function actualizarPresupuestoWeb() {
 let botonActualizar = document.getElementById("actualizarpresupuesto");
 botonActualizar.addEventListener("click", actualizarPresupuestoWeb);
 
+function nuevoGastoWeb(){
+    let descripcion = prompt("Introduce una descripcion:");
+    let valor = prompt("Introduce un valor:");
+    let fecha = prompt("Introduce una fecha:");
+    let etiquetas = prompt("Introduce unas etiquetas:").split(",");
+
+    let valorNumerico = Number(valor);
+    let gasto = gP.crearGasto(descripcion, valorNumerico, fecha, ...etiquetas);
+    gP.anyadirGasto(gasto);
+    repintar();
+}
+let botonAnyadir = document.getElementById("anyadirgasto");
+botonAnyadir.addEventListener("click", nuevoGastoWeb);
+
 export{
     mostrarDatoEnId,
     mostrarGastoWeb,
