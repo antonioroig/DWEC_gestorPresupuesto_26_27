@@ -29,6 +29,11 @@ divGastoEtiqueta.className = "gasto-etiquetas"
         spanGastoEtiqueta.className = "gasto-etiquetas-etiqueta";
         spanGastoEtiqueta.textContent = ETIQUETA;
 
+        const manejadorEtiqueta = new BorrarEtiquetasHandle();
+        manejadorEtiqueta.gasto = gasto;
+        manejadorEtiqueta.etiqueta = ETIQUETA;
+        spanGastoEtiqueta.addEventListener("click", manejadorEtiqueta);
+
         divGastoEtiqueta.append(spanGastoEtiqueta);
     }
 
@@ -57,7 +62,7 @@ const botonEditar = document.createElement("button");
     botonBorrar.addEventListener("click", manejadorBorrar);
 
     divGasto.append(botonBorrar);
-
+    
 elementoGasto.append(divGasto);
 }
 
@@ -158,6 +163,13 @@ function EditarHandle() {
 function BorrarHandle() {
     this.handleEvent = function () {
         gP.borrarGasto(this.gasto.id);
+        repintar();
+    };
+}
+
+function BorrarEtiquetasHandle() {
+    this.handleEvent = function () {
+        this.gasto.borrarEtiquetas(this.etiqueta);
         repintar();
     };
 }
