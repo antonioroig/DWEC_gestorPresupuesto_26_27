@@ -36,6 +36,17 @@ const divGasto = document.createElement("div");
 divGasto.className="gasto"
 divGasto.append(divGastoDescrip, divGastoFecha, divGastoValor, divGastoEtiqueta);
 
+const botonEditar = document.createElement("button");
+    botonEditar.type = "button";
+    botonEditar.textContent = "Editar";
+    botonEditar.className = "gasto-editar";
+
+    const manejadorEditar = new EditarHandle();
+    manejadorEditar.gasto = gasto;
+    botonEditar.addEventListener("click", manejadorEditar);
+
+    divGasto.append(botonEditar);
+
 elementoGasto.append(divGasto);
 }
 
