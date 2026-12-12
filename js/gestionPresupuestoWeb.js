@@ -105,7 +105,7 @@ function nuevoGastoWeb(){
     let etiquetas = prompt("Introduce unas etiquetas:").split(",");
 
     let valorNumerico = Number(valor);
-    let gasto = gP.CrearGasto(descripcion, valorNumerico, fecha, ...etiquetas);
+    let gasto = new gP.CrearGasto(descripcion, valorNumerico, fecha, ...etiquetas);
     gP.anyadirGasto(gasto);
     repintar();
 }
