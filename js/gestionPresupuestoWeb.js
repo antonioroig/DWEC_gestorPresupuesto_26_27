@@ -1,4 +1,3 @@
-import { cloneElement } from 'react';
 import * as gp from './gestionPresupuesto.js';
 
 function mostrarDatoEnId(idElemento, valor){
@@ -186,7 +185,7 @@ function nuevoGastoWebFormulario(event){
     btnAnyadir.setAttribute('disabled','')
 
     let controles = document.getElementById('controlesprincipales')
-    controles.append(plantillaFormulario)
+    controles.append(clone)
 }
 
 function CancelarHandleFormulario(){
@@ -211,7 +210,7 @@ function submitForm(event){
 
     repintar()
 
-    document.getElementById('anyadirgasto-formulario').addEventListener("click",nuevoGastoWebFormulario)
+    document.getElementById('anyadirgasto-formulario').removeAttribute('disabled')
 }
 
 
