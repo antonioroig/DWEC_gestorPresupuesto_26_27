@@ -49,11 +49,18 @@ function mostrarGastoWeb(idElemento, objetoGasto) {
     botonBorrar.type = "button";
     botonBorrar.className = "gasto-borrar";
     botonBorrar.textContent = "Borrar";
-    botonBorrar.addEventListener('click', manejadorBorrar);
+    botonBorrar.addEventListener('click', manejadorBorrar);    
     gasto.append(botonBorrar);
 
     const manejadorEditarForm = new EditarHandleformulario();
     manejadorEditarForm.gasto = objetoGasto;
+
+    const btnEditarFormulario = document.createElement("button");
+    btnEditarFormulario.type = "button";
+    btnEditarFormulario.className = "gasto-editar-formulario";
+    btnEditarFormulario.textContent = "Editar (formulario)";
+    btnEditarFormulario.addEventListener("click", manejadorEditarForm);
+    gasto.append(btnEditarFormulario);
         
     for (const etiqueta of objetoGasto.etiquetas) {
         const gastoEtiquetasEtiqueta = document.createElement("span");
