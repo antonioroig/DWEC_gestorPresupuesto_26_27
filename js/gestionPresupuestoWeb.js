@@ -196,6 +196,12 @@ function nuevoGastoWebFormulario(evento) {
     let plantillaFormulario = document.getElementById("formulario-template").content.cloneNode(true);
     let formulario = plantillaFormulario.querySelector("form"); 
     
+    let btnCancelar = formulario.querySelector("button.cancelar");
+    let manejadorCancelar = new CancelarFormularioHandle();
+    manejadorCancelar.formulario = formulario;
+    manejadorCancelar.boton = evento.currentTarget;
+    btnCancelar.addEventListener("click", manejadorCancelar);
+    
     formulario.addEventListener("submit", function(eventoSubmit) {
         eventoSubmit.preventDefault();
 
@@ -223,11 +229,19 @@ function nuevoGastoWebFormulario(evento) {
 let botonNuevoGastoForm = document.getElementById("anyadirgasto-formulario");
 botonNuevoGastoForm.addEventListener("click", nuevoGastoWebFormulario);
 
+function CancelarFormularioHandle(evento) {
+    this.handleEvent = function(evento) {
+        this.formulario.remove();
+        this.boton.removeAttribute("disabled");
+    }
+}
+
 export {
     mostrarDatoEnId, 
     mostrarGastoWeb,
     mostrarGastosAgrupadosWeb,
     repintar,
     actualizarPresupuestoWeb,
-    nuevoGastoWeb
+    nuevoGastoWeb, 
+    nuevoGastoWebFormulario
 }
