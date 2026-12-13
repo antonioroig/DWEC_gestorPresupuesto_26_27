@@ -246,6 +246,13 @@ function CancelarFormularioHandle(evento) {
     }
 }
 
+function EditarHandleformulario(evento) {
+    this.handleEvent = function(evento) {
+        let plantillaFormulario = document.getElementById("formulario-template").content.cloneNode(true);
+        let formulario = plantillaFormulario.querySelector("form");
+    }
+}
+
 export {
     mostrarDatoEnId, 
     mostrarGastoWeb,
