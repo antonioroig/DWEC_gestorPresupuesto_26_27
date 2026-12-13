@@ -250,6 +250,14 @@ function EditarHandleformulario(evento) {
     this.handleEvent = function(evento) {
         let plantillaFormulario = document.getElementById("formulario-template").content.cloneNode(true);
         let formulario = plantillaFormulario.querySelector("form");
+
+        let btnCancelar = formulario.querySelector("button.cancelar");
+        let manejadorCancelar = new CancelarFormularioHandle();
+        manejadorCancelar.formulario = formulario;
+        manejadorCancelar.boton = evento.currentTarget;
+        btnCancelar.addEventListener("click", manejadorCancelar);
+
+        repintar();
     }
 }
 
