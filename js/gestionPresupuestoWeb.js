@@ -51,19 +51,22 @@ function mostrarGastoWeb(idElemento, objetoGasto) {
     botonBorrar.textContent = "Borrar";
     botonBorrar.addEventListener('click', manejadorBorrar);
     gasto.append(botonBorrar);
+
+    const manejadorEditarForm = new EditarHandleformulario();
+    manejadorEditarForm.gasto = objetoGasto;
         
     for (const etiqueta of objetoGasto.etiquetas) {
-    const gastoEtiquetasEtiqueta = document.createElement("span");
-    gastoEtiquetasEtiqueta.className = "gasto-etiquetas-etiqueta";
-    gastoEtiquetasEtiqueta.textContent = etiqueta + " ";
+        const gastoEtiquetasEtiqueta = document.createElement("span");
+        gastoEtiquetasEtiqueta.className = "gasto-etiquetas-etiqueta";
+        gastoEtiquetasEtiqueta.textContent = etiqueta + " ";
 
-    const manejadorBorrarEtiquetas = new BorrarEtiquetasHandle();
-    manejadorBorrarEtiquetas.gasto = objetoGasto;
-    manejadorBorrarEtiquetas.etiqueta = etiqueta;
-    gastoEtiquetasEtiqueta.addEventListener('click', manejadorBorrarEtiquetas);
+        const manejadorBorrarEtiquetas = new BorrarEtiquetasHandle();
+        manejadorBorrarEtiquetas.gasto = objetoGasto;
+        manejadorBorrarEtiquetas.etiqueta = etiqueta;
+        gastoEtiquetasEtiqueta.addEventListener('click', manejadorBorrarEtiquetas);
 
-    gastoEtiquetas.append(gastoEtiquetasEtiqueta);
-}
+        gastoEtiquetas.append(gastoEtiquetasEtiqueta);
+    }
 
     elemento.append(gasto);
 }
