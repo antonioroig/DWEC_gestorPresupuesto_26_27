@@ -231,6 +231,51 @@ if (btnAnyadirGastoForm) {
   btnAnyadirGastoForm.addEventListener("click", nuevoGastoWebFormulario);
 }
 
+function SubmitEditarHandle() {
+  this.handleEvent = function (event) {
+    event.preventDefault();
+
+    let form = event.currentTarget;
+    let descripcion = form.elements.descripcion.value;
+    let valor = Number(form.elements.valor.value);
+    let fecha = form.elements.fecha.value;
+    let etiquetasStr = form.elements.etiquetas.value;
+    let etiquetas = etiquetasStr ? etiquetasStr.split(",") : [];
+
+    this.gasto.actualizarDescripcion(descripcion);
+    this.gasto.actualizarValor(valor);
+    this.gasto.actualizarFecha(fecha);
+    this.gasto.anyadirEtiquetas(...etiquetas);
+
+    repintar();
+  };
+}
+
+function EditarHandleFormulario() {
+  this.handleEvent = function (event) {
+    let plantillaFormulario = document.getElementById("formulario-template").content.cloneNode(true);
+    let formulario = plantillaFormulario.querySelector("form");
+
+    formulario.elements.descripcion.value = this.gasto.descripcion;
+    formulario.elements.valor.value = this.gasto.valor;
+    formulario.elements.fecha.value = new Date(this.gasto.fecha).toISOString().slice(0, 10);
+    formulario.elements.etiquetas.value = this.gasto.etiquetas.join(",");
+
+    let handleSubmit = new SubmitEditarHandle();
+    handleSubmit.gasto = this.gasto;
+    formulario.addEventListener("submit", handleSubmit);
+
+    let btnCancelar = formulario.querySelector("button.cancelar");
+    let handleCancelar = new CancelarFormularioHandle();
+    handleCancelar.formulario = formulario;
+    handleCancelar.botonAbrir = event.currentTarget;
+    btnCancelar.addEventListener("click", handleCancelar);
+
+    event.currentTarget.setAttribute("disabled", "");
+    event.currentTarget.parentElement.appendChild(plantillaFormulario);
+  };
+}
+
 export {
 
     mostrarDatoEnId,
@@ -240,5 +285,7 @@ export {
     actualizarPresupuestoWeb,
     EditarHandle,
     BorrarHandle,
-    BorrarEtiquetasHandle
+    BorrarEtiquetasHandle,
+    nuevoGastoWebFormulario,
+    EditarHandleFormulario
 }
