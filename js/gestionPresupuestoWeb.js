@@ -64,6 +64,16 @@ function mostrarGastoWeb(idElemento, valor){
     botonBorrar.addEventListener("click", borrarGasto)
     divgasto.append(botonBorrar)
 
+    let botonEditarFormulario = document.createElement("button")
+    botonEditarFormulario.type = "button"
+    botonEditarFormulario.classList.add("gasto-editar-formulario")
+    botonEditarFormulario.textContent = "Editar (formulario)"
+
+    let editarGastoFormulario = new EditarHandleFormulario()
+    editarGastoFormulario.gasto = valor
+    botonEditarFormulario.addEventListener("click", editarGastoFormulario)
+    divgasto.append(botonEditarFormulario)
+
     document.getElementById(idElemento).append(divgasto)
 }
 
@@ -216,6 +226,50 @@ function nuevoGastoWebFormulario(event) {
 let anyadirgastoFormularioBoton = document.getElementById("anyadirgasto-formulario");
 anyadirgastoFormularioBoton.addEventListener("click", nuevoGastoWebFormulario);
 
+function EditarHandleFormulario(){
+
+   this.handleEvent = function (event) {
+        let plantillaFormulario = document.getElementById("formulario-template").content.cloneNode(true);
+        var formulario = plantillaFormulario.querySelector("form");
+
+        formulario.elements.descripcion.value = this.gasto.descripcion;
+        formulario.elements.valor.value = this.gasto.valor;
+        formulario.elements.fecha.value = new Date(this.gasto.fecha).toISOString().substring(0, 10);
+        formulario.elements.etiquetas.value = this.gasto.etiquetas.join(",");
+
+        let botonEnviar = new EditarGastoEnviarHandle();
+        botonEnviar.gasto = this.gasto;
+        formulario.addEventListener("submit", botonEnviar);
+
+        let botonCancelar = formulario.querySelector("button.cancelar");
+        let cancelarObjeto = new CancelarFormularioHandle();
+        cancelarObjeto.formulario = formulario;
+        cancelarObjeto.botonAnyadir = event.currentTarget;
+        botonCancelar.addEventListener("click", cancelarObjeto);
+
+        event.currentTarget.setAttribute("disabled", "");
+        event.currentTarget.parentElement.append(plantillaFormulario);
+    };
+}
+
+function EditarGastoEnviarHandle() {
+    this.handleEvent = function (event) {
+        event.preventDefault();
+
+        let formulario = event.currentTarget;
+        let descripcion = formulario.elements.descripcion.value;
+        let valor = Number(formulario.elements.valor.value);
+        let fecha = formulario.elements.fecha.value;
+        let etiquetas = formulario.elements.etiquetas.value.split(",");
+
+        this.gasto.actualizarDescripcion(descripcion);
+        this.gasto.actualizarValor(valor);
+        this.gasto.actualizarFecha(fecha);
+        this.gasto.anyadirEtiquetas(...etiquetas);
+
+        repintar();
+    };
+}
 
 export{
     mostrarDatoEnId,
@@ -224,8 +278,11 @@ export{
     repintar,
     actualizarPresupuestoWeb,
     nuevoGastoWeb,
+    nuevoGastoWebFormulario,
     EditarHandle,
+    EditarHandleFormulario,
     BorrarHandle,
     BorrarEtiquetasHandle,
-    CancelarFormularioHandle
+    CancelarFormularioHandle,
+    
 }
