@@ -60,6 +60,17 @@ function mostrarGastoWeb(idElemento, gasto) {
     botonEditar.addEventListener("click", editarHandler);
     divGasto.append(botonEditar);
 
+    let botonEditar2 = document.createElement('button');
+    botonEditar2.type = 'button';
+    botonEditar2.setAttribute('class', 'gasto-editar-formulario');
+    botonEditar2.textContent = "Editar (formulario)";
+
+    let editarHandler2 = new EditarHandleformulario();
+    editarHandler2.gasto = gasto;
+
+    botonEditar2.addEventListener("click", editarHandler2);
+    divGasto.append(botonEditar2);
+
     let botonBorrar = document.createElement('button');
     botonBorrar.type = 'button';
     botonBorrar.setAttribute('class', 'gasto-borrar');
@@ -230,6 +241,49 @@ function nuevoGastoWebFormulario() {
 }
 
 document.getElementById("anyadirgasto-formulario").addEventListener("click", nuevoGastoWebFormulario);
+
+function EditarHandleformulario(){
+    this.handleEvent = function(event){
+
+        let gasto = this.gasto;
+
+        let plantillaFormulario = document.getElementById("formulario-template").content.cloneNode(true);
+        let formulario = plantillaFormulario.querySelector("form");
+        
+        formulario.addEventListener("submit", manejarSubmit)
+
+        let cancelarHandler = new CancelarFormHandle();
+        cancelarHandler.formulario = formulario;
+        cancelarHandler.boton = document.getElementById("anyadirgasto-formulario");
+        formulario.querySelector("button.cancelar").addEventListener("click", cancelarHandler);
+
+        document.getElementById("anyadirgasto-formulario").disabled = true;
+        document.getElementById("controlesprincipales").append(plantillaFormulario);
+
+        formulario.descripcion.value = this.gasto.descripcion;
+        formulario.valor.value = Number(this.gasto.valor);
+        formulario.fecha.value = Date.parse(this.gasto.fecha);
+        formulario.etiquetas.value = this.gasto.etiquetas.join(", ");
+
+        let descripcion = formulario.descripcion.value;
+        let valor = formulario.valor.value;
+        let fecha = formulario.fecha.value;
+
+        let etiquetas = formulario.etiquetas.value;
+
+        valor = parseFloat(valor);
+
+        let arrayEtiquetas = etiquetas.split(",");
+
+        
+        this.gasto.actualizarDescripcion(descripcion);
+        this.gasto.actualizarValor(valor);
+        this.gasto.actualizarFecha(fecha);
+        this.gasto.anyadirEtiquetas(...arrayEtiquetas);
+
+        repintar();
+    };
+}
 
 export{
     mostrarDatoEnId,
