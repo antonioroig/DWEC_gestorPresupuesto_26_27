@@ -52,7 +52,7 @@ function mostrarGastoWeb(idElemento, objetoGasto) {
     botonBorrar.addEventListener('click', manejadorBorrar);    
     gasto.append(botonBorrar);
 
-    const manejadorEditarForm = new EditarHandleformulario();
+    const manejadorEditarForm = new EditarHandleFormulario();
     manejadorEditarForm.gasto = objetoGasto;
 
     const btnEditarFormulario = document.createElement("button");
@@ -246,10 +246,15 @@ function CancelarFormularioHandle(evento) {
     }
 }
 
-function EditarHandleformulario(evento) {
+function EditarHandleFormulario(evento) {
     this.handleEvent = function(evento) {
         let plantillaFormulario = document.getElementById("formulario-template").content.cloneNode(true);
         let formulario = plantillaFormulario.querySelector("form");
+
+        formulario.elements.descripcion.value = this.gasto.descripcion;
+        formulario.elements.valor.value = this.gasto.valor;
+        formulario.elements.fecha.value = new Date(this.gasto.fecha).toISOString().substring(0, 10)
+        formulario.elements.etiquetas.value = this.gasto.etiquetas.join(", ");
 
         let btnCancelar = formulario.querySelector("button.cancelar");
         let manejadorCancelar = new CancelarFormularioHandle();
@@ -257,7 +262,27 @@ function EditarHandleformulario(evento) {
         manejadorCancelar.boton = evento.currentTarget;
         btnCancelar.addEventListener("click", manejadorCancelar);
 
-        repintar();
+        let gastoEditar = this.gasto;
+        formulario.addEventListener("submit", function(eventoSubmit) {
+            eventoSubmit.preventDefault();
+
+            let form = eventoSubmit.currentTarget;
+
+            let descripcion = form.elements.descripcion.value;
+            let valor = Number(form.elements.valor.value);
+            let fecha = form.elements.fecha.value;
+            let etiquetas = form.elements.etiquetas.value.split(",");
+
+            gastoEditar.actualizarDescripcion(descripcion);
+            gastoEditar.actualizarValor(valor);
+            gastoEditar.actualizarFecha(fecha);
+            gastoEditar.anyadirEtiquetas(...etiquetas);            
+
+            repintar();
+        });  
+        
+        evento.currentTarget.setAttribute("disabled", "");
+        evento.currentTarget.parentElement.append(plantillaFormulario);
     }
 }
 
