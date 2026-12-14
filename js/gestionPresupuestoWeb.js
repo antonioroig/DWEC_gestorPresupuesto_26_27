@@ -71,6 +71,16 @@ function mostrarGastoWeb(idElemento, gasto)
     manejadorBorrar.gasto = gasto;
     btnBorrar.addEventListener("click", manejadorBorrar);
 
+    let btnEditarForm = document.createElement("button");
+    btnEditarForm.type = "button";
+    btnEditarForm.className = "editar-form";
+    btnEditarForm.textContent = "Editar (con formulario)";
+
+    let manejadorEditarForm = new EditarHandleformulario();
+    manejadorEditarForm.gasto = gasto;
+    btnEditarForm.addEventListener("click", manejadorEditarForm);
+
+
     divGasto.appendChild(btnBorrar);
 
     elemento.appendChild(divGasto);
@@ -204,6 +214,51 @@ function BorrarEtiquetasHandle() {
         this.gasto.borrarEtiquetas(this.etiqueta);
         repintar();
     };
+}
+
+function EditarHandleformulario()
+{
+  this.handleEvent = function(evento)
+  {
+    let plantillaFormulario = document.getElementById("formulario-template").content.cloneNode(true);
+    let formulario = plantillaFormulario.querySelector("form");
+
+    formulario.elements.descripcion.value = this.gasto.descripcion;
+    formulario.elements.valor.value = this.gasto.valor;
+
+    let fecha = new Date(this.gasto.fecha).toLocaleDateString('es-ES');
+    formulario.elements.fecha.value = fecha;
+    formulario.elements.etiquetas.value = this.gasto.etiquetas.join(",");
+
+    let gastoActual = this.gasto;
+    let botonEditarForm = evento.currentTarget;
+
+    formulario.addEventListener("submit", function (eventoSubmit) {
+      eventoSubmit.preventDefault();
+      let form = eventoSubmit.currentTarget;
+
+      let nuevaDescripcion = form.elements.descripcion.value.trim();
+      let nuevoValor = parseFloat(form.elements.valor.value);
+      let nuevaFecha = form.elements.fecha.value;
+      let nuevasEtiquetas = form.elements.etiquetas.value.split(",");
+
+      gastoActual.actualizarDescripcion(nuevaDescripcion);
+      gastoActual.actualizarValor(nuevoValor);
+      gastoActual.actualizarFecha(nuevaFecha);
+      gastoActual.anyadirEtiquetas(...nuevasEtiquetas);
+
+      repintar();
+    });
+
+    let botonCancelar = formulario.querySelector("button.cancelar");
+    let manejadorCancelar = new ManejadorCancelar();
+    manejadorCancelar.formulario = formulario;
+    manejadorCancelar.botonAnyadir = botonEditarForm;
+    botonCancelar.addEventListener("click", manejadorCancelar);
+
+    botonEditarForm.disabled = true;
+    botonEditarForm.parentElement.appendChild(plantillaFormulario);
+  }
 }
 
 function enviarFormularioGasto(event) {
