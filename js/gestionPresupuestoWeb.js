@@ -51,6 +51,11 @@ function mostrarGastoWeb(idElemento, gasto) {
     botonBorrar.textContent = "Borrar"
     gastoPadre.append(botonBorrar)
 
+    let botonEditarFormulario = document.createElement("button")
+    botonEditarFormulario.className = "gasto-editar"
+    botonEditarFormulario.textContent = "Editar (formulario)"
+    gastoPadre.append(botonEditarFormulario)
+
 
     let miEdicion = new EditarHandle()
     miEdicion.g = gasto
@@ -58,6 +63,15 @@ function mostrarGastoWeb(idElemento, gasto) {
     
     let miBorrar = new BorrarHandle()
     miBorrar.gasto = gasto
+
+
+
+    let miEditarFormulario = new EditarHandleFormulario()
+    miEditarFormulario.gasto = gasto
+
+
+    botonEditarFormulario.addEventListener("click",miEditarFormulario)
+
 
     botonEditar.addEventListener("click", miEdicion);
 
@@ -213,6 +227,45 @@ function submitForm(event){
     document.getElementById('anyadirgasto-formulario').removeAttribute('disabled')
 }
 
+function EditarHandleFormulario(){
+    this.handleEvent = function(event){
+    let plantillaFormulario = document.getElementById("formulario-template")
+
+    let clone = plantillaFormulario.content.cloneNode(true);
+
+    let form = clone.querySelector("form")
+
+    form.elements.descripcion.value = this.gasto.descripcion
+    form.elements.valor.value = this.gasto.valor
+    form.elements.fecha.value = new Date(this.gasto.fecha).toLocaleDateString()
+    form.elements.etiquetas.value = this.gasto.etiquetas.join(',')
+
+    let botonEnviar = document.createElement("button")
+    botonEnviar.textContent = "Editar"
+
+
+
+    botonEnviar.addEventListener("click",miEdicion)
+
+
+    form.addEventListener("submit",function(event){
+        
+    let descripcion = form.elements.descripcion.value
+    let valor = Number(form.elements.valor.value)
+    let fecha = form.elements.fecha.value
+    let etiqueta = form.elements.etiquetas.value.split(',')
+
+    
+    this.gasto.actualizarDescripcion(descripcion)
+    this.gasto.actualizarValor(valor)
+    this.gasto.actualizarFecha(fecha)
+    this.gasto.anyadirEtiquetas(...etiqueta)
+    repintar()
+    })
+
+    repintar()
+    }
+}
 
 
 export{
@@ -225,5 +278,6 @@ export{
     EditarHandle,
     BorrarHandle,
     BorrarEtiquetasHandle, 
-    nuevoGastoWebFormulario
+    nuevoGastoWebFormulario,
+    EditarHandleFormulario
 }
