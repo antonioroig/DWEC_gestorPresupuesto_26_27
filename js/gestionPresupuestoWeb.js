@@ -179,7 +179,25 @@ function nuevoGastoWebFormulario(){
         formulario.remove();
         botonAnyadir.disabled = false;
     });
+    //cancelar handler
+     let manejadorCancelar = new CancelarFormularioHandle();
+    manejadorCancelar.formulario = formulario;
+    manejadorCancelar.botonAnyadir = botonAnyadir;
+    formulario.querySelector("button.cancelar").addEventListener("click", manejadorCancelar);
+
+    // Desactivar el botón y mostrar el formulario
+    botonAnyadir.disabled = true;
+    document.getElementById("controlesprincipales").append(plantillaFormulario);
 }
+
+function CancelarFormularioHandle(){
+    this.handleEvent = function(){
+        this.formulario.remove();
+        this.botonAnyadir.disabled = false;
+    };
+}
+
+document.getElementById("anyadirgasto-formulario").addEventListener("click", nuevoGastoWebFormulario);
 
 export{
     mostrarDatoEnId,
