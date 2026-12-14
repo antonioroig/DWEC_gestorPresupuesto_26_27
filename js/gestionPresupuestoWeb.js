@@ -73,15 +73,16 @@ function mostrarGastoWeb(idElemento, gasto)
 
     let btnEditarForm = document.createElement("button");
     btnEditarForm.type = "button";
-    btnEditarForm.className = "editar-form";
+    btnEditarForm.className = "gasto-editar-formulario";
     btnEditarForm.textContent = "Editar (con formulario)";
 
-    let manejadorEditarForm = new EditarHandleformulario();
+    let manejadorEditarForm = new EditarHandleFormulario();
     manejadorEditarForm.gasto = gasto;
     btnEditarForm.addEventListener("click", manejadorEditarForm);
 
 
     divGasto.appendChild(btnBorrar);
+    divGasto.appendChild(btnEditarForm);
 
     elemento.appendChild(divGasto);
 }
@@ -216,49 +217,54 @@ function BorrarEtiquetasHandle() {
     };
 }
 
-function EditarHandleformulario()
-{
-  this.handleEvent = function(evento)
-  {
+function EditarSubmitHandle() {
+  this.handleEvent = function (event) {
+    event.preventDefault();
+    let form = event.currentTarget;
+
+    let nuevaDescripcion = form.elements.descripcion.value.trim();
+    let nuevoValor = parseFloat(form.elements.valor.value);
+    let nuevaFecha = form.elements.fecha.value;
+    let nuevasEtiquetas = form.elements.etiquetas.value.split(",");
+
+    this.gasto.actualizarDescripcion(nuevaDescripcion);
+    this.gasto.actualizarValor(nuevoValor);
+    this.gasto.actualizarFecha(nuevaFecha);
+    this.gasto.anyadirEtiquetas(...nuevasEtiquetas);
+
+    repintar();
+  };
+}
+
+function EditarHandleFormulario() {
+  this.handleEvent = function (event) {
     let plantillaFormulario = document.getElementById("formulario-template").content.cloneNode(true);
     let formulario = plantillaFormulario.querySelector("form");
 
+    // Rellenar los campos con los datos actuales de this.gasto
     formulario.elements.descripcion.value = this.gasto.descripcion;
     formulario.elements.valor.value = this.gasto.valor;
-
-    let fecha = new Date(this.gasto.fecha).toLocaleDateString('es-ES');
-    formulario.elements.fecha.value = fecha;
+    formulario.elements.fecha.value = new Date(this.gasto.fecha).toISOString().substring(0, 10);
     formulario.elements.etiquetas.value = this.gasto.etiquetas.join(",");
 
-    let gastoActual = this.gasto;
-    let botonEditarForm = evento.currentTarget;
+    let botonEditarForm = event.currentTarget;
 
-    formulario.addEventListener("submit", function (eventoSubmit) {
-      eventoSubmit.preventDefault();
-      let form = eventoSubmit.currentTarget;
+    // Objeto manejador para el evento submit
+    let manejadorSubmit = new EditarSubmitHandle();
+    manejadorSubmit.gasto = this.gasto;
+    formulario.addEventListener("submit", manejadorSubmit);
 
-      let nuevaDescripcion = form.elements.descripcion.value.trim();
-      let nuevoValor = parseFloat(form.elements.valor.value);
-      let nuevaFecha = form.elements.fecha.value;
-      let nuevasEtiquetas = form.elements.etiquetas.value.split(",");
-
-      gastoActual.actualizarDescripcion(nuevaDescripcion);
-      gastoActual.actualizarValor(nuevoValor);
-      gastoActual.actualizarFecha(nuevaFecha);
-      gastoActual.anyadirEtiquetas(...nuevasEtiquetas);
-
-      repintar();
-    });
-
+    // Objeto manejador para el botón Cancelar (reutilizando ManejadorCancelar)
     let botonCancelar = formulario.querySelector("button.cancelar");
     let manejadorCancelar = new ManejadorCancelar();
     manejadorCancelar.formulario = formulario;
     manejadorCancelar.botonAnyadir = botonEditarForm;
     botonCancelar.addEventListener("click", manejadorCancelar);
 
+    // Desactivar el botón Editar y mostrar el formulario dentro del div del gasto
     botonEditarForm.disabled = true;
     botonEditarForm.parentElement.appendChild(plantillaFormulario);
-  }
+  };
 }
 
 function enviarFormularioGasto(event) {
