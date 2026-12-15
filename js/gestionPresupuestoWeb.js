@@ -69,6 +69,18 @@ function mostrarGastosAgrupadosWeb(idElemento, agrup, periodo) {
  contenedor.append(divAgrupacion);
 }
 
+// repintar \\
+function repintar() {
+    mostrarDatoEnId("presupuesto", gestionPresupuesto.mostrarPresupuesto());
+    mostrarDatoEnId("gastos-totales", gestionPresupuesto.calcularTotalGastos());
+    mostrarDatoEnId("balance-total", gestionPresupuesto.calcularBalance());
+
+    document.getElementById("listado-gastos-completo").innerHTML = "";
+
+    for (const gasto of gestionPresupuesto.listarGastos()) {
+        mostrarGastoWeb("listado-gastos-completo", gasto);
+    }
+}
 
 export {
   mostrarDatoEnId,
