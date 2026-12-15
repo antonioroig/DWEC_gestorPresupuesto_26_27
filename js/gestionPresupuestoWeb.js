@@ -40,8 +40,6 @@ function mostrarGastoWeb(idElemento, gasto) {
 function mostrarGastosAgrupadosWeb(idElemento, agrup, periodo) {
  const contenedor = document.getElementById(idElemento);
 
-
-
  const nombresPeriodo = { mes: "mes", dia: "día", anyo: "año" };
 
  const divAgrupacion = document.createElement("div");
@@ -107,6 +105,25 @@ function nuevoGastoWeb() {
 
 document.getElementById("anyadirgasto")
     .addEventListener("click", nuevoGastoWeb);
+
+// EditarHandle \\
+function EditarHandle() {
+    this.handleEvent = function () {
+        const descripcion = prompt("Introduce la descripción del gasto:", this.gasto.descripcion);
+        const valor = Number(prompt("Introduce el valor del gasto:", this.gasto.valor));
+        const fecha = prompt("Introduce la fecha (yyyy-mm-dd):",
+            new Date(this.gasto.fecha).toISOString().substring(0, 10));
+        const etiquetas = prompt("Introduce las etiquetas separadas por comas:",
+            this.gasto.etiquetas.join(",")).split(",");
+
+        this.gasto.actualizarValor(valor);
+        this.gasto.actualizarDescripcion(descripcion);
+        this.gasto.actualizarFecha(fecha);
+        this.gasto.anyadirEtiquetas(...etiquetas);
+
+        repintar();
+    };
+}
 
 
 export {
