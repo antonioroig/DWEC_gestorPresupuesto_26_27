@@ -227,22 +227,31 @@ function cancelarHandle(){
     this.handleEvent = function(event){
         formulario.remove();
         botonForm.disabled = false;
+        if(this.disboton){
+            this.disboton.disabled = false;
+        }
     }
-      
 }
 
 function EditarHandleFormulario(){
     this.handleEvent = function(event){
         let divEdit = event.currentTarget.parentNode;
         divEdit.append(formulario);
-
+        event.currentTarget.disabled = true;
+        let btnEdit = event.currentTarget;
         formulario.elements.descripcion.value = this.gasto.descripcion ;
         formulario.elements.valor.value = this.gasto.valor;
         formulario.elements.fecha.value = new Date(this.gasto.fecha).toISOString().substring(0, 10);
         formulario.elements.etiquetas.value = this.gasto.etiquetas;
 
         let submitMan = new submitManejadorHandle();
+        submitMan.gasto = this.gasto;
         formulario.addEventListener("submit", submitMan);
+
+        let cancelMan = new cancelarHandle();
+        let btnCancel = formulario.querySelector(".cancelar");
+        cancelMan.disboton = btnEdit;
+        btnCancel.addEventListener("click", cancelMan);
     }
 }
 
