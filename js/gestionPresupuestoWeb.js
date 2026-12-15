@@ -170,6 +170,7 @@ function nuevoGastoWebFormulario(event) {
 
     let botonAnyadir = event.currentTarget;
     botonAnyadir.disabled = true;
+    formulario.addEventListener("submit", SubmitNuevoGasto);
 
     let handleCancelar = new CancelarHandle();
     handleCancelar.formulario = formulario;
@@ -177,6 +178,27 @@ function nuevoGastoWebFormulario(event) {
     formulario.querySelector("button.cancelar").addEventListener("click", handleCancelar);
 
     document.getElementById("controlesprincipales").append(plantillaFormulario);
+}
+
+function SubmitNuevoGasto(event) {
+    event.preventDefault();
+    let formulario = event.currentTarget;
+
+    let descripcion = formulario.elements.descripcion.value;
+    let valor = Number(formulario.elements.valor.value);
+    let fecha = formulario.elements.fecha.value;
+    let etiquetas = formulario.elements.etiquetas.value
+        .split(",")
+        .map(e => e.trim())
+        .filter(e => e !== "");
+
+    let gasto = new gestionPresupuesto.CrearGasto(descripcion, valor, fecha, ...etiquetas);
+    gestionPresupuesto.anyadirGasto(gasto);
+
+    formulario.remove();
+    repintar();
+
+    document.getElementById("anyadirgasto-formulario").disabled = false;
 }
 
 function CancelarHandle() {
@@ -204,6 +226,7 @@ export {
     actualizarPresupuestoWeb,
     nuevoGastoWeb,
     nuevoGastoWebFormulario,
+    SubmitNuevoGasto,
     EditarHandle,
     BorrarHandle,
     BorrarEtiquetasHandle,
