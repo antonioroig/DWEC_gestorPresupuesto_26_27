@@ -118,7 +118,7 @@ function nuevoGastoWeb() {
     const fecha = prompt("Introduce la fecha (yyyy-mm-dd):");
     const etiquetas = prompt("Introduce las etiquetas separadas por comas:").split(",");
 
-    const gasto = gestionPresupuesto.CrearGasto(descripcion, valor, fecha, ...etiquetas);
+    const gasto = new gestionPresupuesto.CrearGasto(descripcion, valor, fecha, ...etiquetas);
     gestionPresupuesto.anyadirGasto(gasto);
     repintar();
 }
