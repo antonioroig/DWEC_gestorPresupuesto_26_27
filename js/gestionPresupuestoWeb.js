@@ -142,6 +142,7 @@ function mostrarGastoWeb(idElemento, gasto) {
         divEtiquetas.append(spanEtiqueta);
     }
 
+    
     // Boton paraeditar
     let btnEditar = document.createElement('button');
     btnEditar.type = 'button';
@@ -162,7 +163,17 @@ function mostrarGastoWeb(idElemento, gasto) {
     manejadorBorrar.gasto = gasto;
     btnBorrar.addEventListener('click', manejadorBorrar);
 
-    divGasto.append(divDesc, divFecha, divValor, divEtiquetas, btnEditar, btnBorrar);
+    // Boton Editar (formulario)
+    let btnEditarForm = document.createElement('button');
+    btnEditarForm.type = 'button';
+    btnEditarForm.classList.add('gasto-editar-formulario');
+    btnEditarForm.textContent = 'Editar (formulario)';
+
+    let manejadorEditarForm = new EditarHandleFormulario();
+    manejadorEditarForm.gasto = gasto;
+    btnEditarForm.addEventListener('click', manejadorEditarForm);
+
+    divGasto.append(divDesc, divFecha, divValor, divEtiquetas, btnEditar, btnBorrar, btnEditarForm);
     contenedor.append(divGasto);
 }
 
