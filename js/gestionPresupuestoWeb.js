@@ -261,6 +261,62 @@ if (btnAnyadirGastoForm) {
     btnAnyadirGastoForm.addEventListener("click", nuevoGastoWebFormulario);
 }
 
+//Objeto Manejador para procesar submit del formulario de edicion de un gasto.
+function EditarGastoSubmitHandle() {
+    this.handleEvent = function (event) {
+        event.preventDefault();
+
+        let form = event.currentTarget;
+        let descripcion = form.elements.descripcion.value;
+        let valor = Number(form.elements.valor.value);
+        let fecha = form.elements.fecha.value;
+        let etiquetasStr = form.elements.etiquetas.value;
+
+        let etiquetas = etiquetasStr ? etiquetasStr.split(',').map(et => et.trim()) : [];
+
+        this.gasto.actualizarDescripcion(descripcion);
+        this.gasto.actualizarValor(valor);
+        this.gasto.actualizarFecha(fecha);
+        this.gasto.anyadirEtiquetas(...etiquetas);
+
+        repintar();
+    };
+}
+
+function EditarHandleFormulario() {
+    this.handleEvent = function (event) {
+        let botonEditar = event.currentTarget;
+        botonEditar.disabled = true;
+
+        let plantillaFormulario = document.getElementById("formulario-template").content.cloneNode(true);
+        let formulario = plantillaFormulario.querySelector("form");
+
+        // Rellenar campos con los datos de gasto
+        formulario.elements.descripcion.value = this.gasto.descripcion;
+        formulario.elements.valor.value = this.gasto.valor;
+        formulario.elements.fecha.value = new Date(this.gasto.fecha).toISOString().slice(0, 10);
+        formulario.elements.etiquetas.value = this.gasto.etiquetas.join(',');
+
+        // Maneja submit del formulario de edicion
+        let manejadorSubmit = new EditarGastoSubmitHandle();
+        manejadorSubmit.gasto = this.gasto;
+        formulario.addEventListener("submit", manejadorSubmit);
+
+        // Maneja cancelar del formulario de edicion
+        let btnCancelar = formulario.querySelector("button.cancelar");
+        let manejadorCancelar = new CancelarHandle();
+        manejadorCancelar.formulario = formulario;
+        manejadorCancelar.botonActivar = botonEditar;
+        btnCancelar.addEventListener("click", manejadorCancelar);
+
+        // Añadir el formulario al final del div.gasto
+        let divGasto = botonEditar.closest(".gasto");
+        if (divGasto) {
+            divGasto.append(plantillaFormulario);
+        }
+    };
+}
+
 export {
     mostrarDatoEnId,
     mostrarGastoWeb,
