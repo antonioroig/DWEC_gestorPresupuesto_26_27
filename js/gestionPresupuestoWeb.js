@@ -29,13 +29,33 @@ function mostrarGastoWeb(idElemento, gasto) {
     const divEtiquetas = document.createElement("div");
     divEtiquetas.classList.add("gasto-etiquetas");
     for (const etiqueta of gasto.etiquetas) {
-        divEtiquetas.append(crearElemento("span", "gasto-etiquetas-etiqueta", etiqueta));
-    }
-    
-    divGasto.append(divEtiquetas);
-    contenedor.append(divGasto); 
-}
+        const spanEtiqueta = crearElemento("span", "gasto-etiquetas-etiqueta", etiqueta);
 
+        const manejadorEtiqueta = new BorrarEtiquetasHandle();
+        manejadorEtiqueta.gasto = gasto;
+        manejadorEtiqueta.etiqueta = etiqueta;
+        spanEtiqueta.addEventListener("click", manejadorEtiqueta);
+
+        divEtiquetas.append(spanEtiqueta);
+    }
+    divGasto.append(divEtiquetas);
+
+    const botonEditar = crearElemento("button", "gasto-editar", "Editar");
+    botonEditar.type = "button";
+    const manejadorEditar = new EditarHandle();
+    manejadorEditar.gasto = gasto;
+    botonEditar.addEventListener("click", manejadorEditar);
+    divGasto.append(botonEditar);
+
+    const botonBorrar = crearElemento("button", "gasto-borrar", "Borrar");
+    botonBorrar.type = "button";
+    const manejadorBorrar = new BorrarHandle();
+    manejadorBorrar.gasto = gasto;
+    botonBorrar.addEventListener("click", manejadorBorrar);
+    divGasto.append(botonBorrar);
+
+    contenedor.append(divGasto);
+}
 // mostrarGastosAgrupadosEnWeb \\
 function mostrarGastosAgrupadosWeb(idElemento, agrup, periodo) {
  const contenedor = document.getElementById(idElemento);
