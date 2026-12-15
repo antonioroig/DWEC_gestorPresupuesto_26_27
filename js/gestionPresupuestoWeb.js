@@ -1,3 +1,5 @@
+import * as gestionPresupuesto from "./gestionPresupuesto.js";
+
 // mostrarDatoEnId \\
 function mostrarDatoEnId(idElemento, valor) {
  const elemento = document.getElementById(idElemento);  
