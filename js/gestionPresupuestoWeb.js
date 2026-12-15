@@ -101,7 +101,7 @@ function repintar(){
     let gastosTot = gestionPresupuesto.calcularTotalGastos();
     mostrarDatoEnId("gastos-totales", gastosTot);
     let balance = gestionPresupuesto.calcularBalance();
-    mostrarDatoEnId("balance-total", balance);
+    mostrarDatoEnId("balance-total", balance); 
     document.getElementById("listado-gastos-completo").innerHTML = "";
     let listadoGastos = gestionPresupuesto.listarGastos();
     listadoGastos.forEach(gasto => {
@@ -158,7 +158,68 @@ function BorrarHandle(){
         repintar();
     }
 }
+//gestiona cuando haces clic en editar form
+function EditarHandleFormulario(){
+    this.handleEvent = function(event){
+        let plantilla = document.getElementById("formulario-template").content.cloneNode(true);
+        let formulario = plantilla.querySelector("form");
+        let elementos = formulario.elements;
+        //poner datos act del gasto
+        elementos.descripcion.value = this.gasto.descripcion;
+        elementos.valor.value = this.gasto.valor;
+        //pasar de timestamp a dd-mm-aaaa
+        elementos.fecha.value = new Date(this.gasto.fecha).toISOString().slice(0,10);
+        elementos.etiquetas.value = this.gasto.etiquetas.join(",");
+       
+       // Creamos el manejador del submit
+        let manejadorSubmit = new EditarGastoFormularioHandle();
+        manejadorSubmit.gasto = this.gasto;
+        manejadorSubmit.formulario = formulario;
+        manejadorSubmit.botonAnyadir = event.currentTarget;
 
+        formulario.addEventListener("submit", manejadorSubmit);
+
+        // Creamos el manejador de cancelar
+        let manejadorCancelar = new CancelarFormularioHandle();
+        manejadorCancelar.formulario = formulario;
+
+        // Obtenemos el botón de editar del gasto
+        manejadorCancelar.botonAnyadir = event.currentTarget;
+
+        formulario.querySelector("button.cancelar").addEventListener("click", manejadorCancelar);
+        //desabitar el btn de editar
+        event.currentTarget.disabled = true;
+        // Mostramos el formulario dentro del gato que toca
+        event.currentTarget.closest(".gasto").append(plantilla);
+
+};
+function EditarGastoFormularioHandle(){
+    this.handleEvent = function(event){
+        //recoge datos actualiza el gasto
+        event.preventDefault();
+
+        let campos = event.currentTarget.elements;
+        let desc = campos.descripcion.value;
+        let valor = Number(campos.valor.value);
+        let fecha = campos.fecha.value;
+
+        let etiquetas = campos.etiquetas.value.split(",").map(etiqueta=> etiqueta.trim()).filter(etiqueta => etiqueta !== "");
+        //actualizar gasto
+        this.gasto.actualizarDescripcion(desc);
+        this.gasto.actualizarValor(valor);
+        this.gasto.actualizarFecha(fecha);
+       
+        this.gasto.borrarEtiquetas(...this.gasto.etiquetas);
+        this.gasto.anyadirEtiquetas(...etiquetas);
+
+        event.currentTarget.remove();
+        //habilitar de nuevo el bton de editar
+        this.botonAnyadir.disabled = false;
+
+        repintar();
+    }
+}
+}
 function BorrarEtiquetasHandle(){
     this.handleEvent = function(){
         this.gasto.borrarEtiquetas(this.etiqueta);
@@ -172,7 +233,7 @@ function nuevoGastoWebFormulario(){
     var formulario = plantillaFormulario.querySelector("form");
     let botonAnyadir = document.getElementById("anyadirgasto-formulario");
     //enviar handler
-    formulario.addEventListener("submnit",(event)=>{
+    formulario.addEventListener("submit",(event)=>{
         //evitar el comportamiento por defecto
         event.preventDefault();
         //crear gasto con info de los campos del form
