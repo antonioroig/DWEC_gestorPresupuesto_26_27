@@ -202,6 +202,65 @@ function mostrarGastosAgrupadosWeb(idElemento, agrup, periodo) {
     contenedor.append(divAgrupacion);
 }
 
+//Objeto manejador para cancelar y eliminar formulario abierto.
+function CancelarHandle() {
+    this.handleEvent = function (event) {
+        this.formulario.remove();
+        this.botonActivar.disabled = false;
+    };
+}
+
+//Manejador de boton para crear gasto en anyadirnuevo-gasto-formulario
+function nuevoGastoWebFormulario(event) {
+    let botonAnyadir = event.currentTarget;
+    botonAnyadir.disabled = true;
+
+    let plantillaFormulario = document.getElementById("formulario-template").content.cloneNode(true);
+    let formulario = plantillaFormulario.querySelector("form");
+
+    // Manejador del evento submit del formulario
+    formulario.addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        let form = e.currentTarget;
+        let descripcion = form.elements.descripcion.value;
+        let valor = Number(form.elements.valor.value);
+        let fecha = form.elements.fecha.value;
+        let etiquetasStr = form.elements.etiquetas.value;
+
+        let etiquetas = etiquetasStr ? etiquetasStr.split(',').map(et => et.trim()) : [];
+
+        let nuevoGasto = new presupuestoLogica.CrearGasto(descripcion, valor, fecha, ...etiquetas);
+        presupuestoLogica.anyadirGasto(nuevoGasto);
+
+        repintar();
+
+        let btnAnyadir = document.getElementById("anyadirgasto-formulario");
+        if (btnAnyadir) {
+            btnAnyadir.disabled = false;
+        }
+    });
+ 
+    // Manejador del boton del formulario
+    let btnCancelar = formulario.querySelector("button.cancelar");
+    let manejadorCancelar = new CancelarHandle();
+    manejadorCancelar.formulario = formulario;
+    manejadorCancelar.botonActivar = botonAnyadir;
+    btnCancelar.addEventListener("click", manejadorCancelar);
+
+    // Insertar el formulario en #controlesprincipales
+    let controlesPrincipales = document.getElementById("controlesprincipales");
+    if (controlesPrincipales) {
+        controlesPrincipales.append(plantillaFormulario);
+    }
+}
+
+// Registrar evento en anyadirgasto-formulario
+let btnAnyadirGastoForm = document.getElementById("anyadirgasto-formulario");
+if (btnAnyadirGastoForm) {
+    btnAnyadirGastoForm.addEventListener("click", nuevoGastoWebFormulario);
+}
+
 export {
     mostrarDatoEnId,
     mostrarGastoWeb,
