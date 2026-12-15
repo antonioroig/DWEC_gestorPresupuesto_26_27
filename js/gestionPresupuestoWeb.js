@@ -164,6 +164,31 @@ function BorrarEtiquetasHandle() {
         repintar();
     };
 }
+function nuevoGastoWebFormulario(event) {
+    let plantillaFormulario = document.getElementById("formulario-template").content.cloneNode(true);
+    let formulario = plantillaFormulario.querySelector("form");
+
+    let botonAnyadir = event.currentTarget;
+    botonAnyadir.disabled = true;
+
+    let handleCancelar = new CancelarHandle();
+    handleCancelar.formulario = formulario;
+    handleCancelar.boton = botonAnyadir;
+    formulario.querySelector("button.cancelar").addEventListener("click", handleCancelar);
+
+    document.getElementById("controlesprincipales").append(plantillaFormulario);
+}
+
+function CancelarHandle() {
+    this.handleEvent = function () {
+        this.formulario.remove();
+        this.boton.disabled = false;
+    };
+}
+
+document.getElementById("anyadirgasto-formulario")
+    .addEventListener("click", nuevoGastoWebFormulario);
+
 document.getElementById("actualizarpresupuesto")
     .addEventListener("click", actualizarPresupuestoWeb);
 
@@ -178,7 +203,9 @@ export {
     repintar,
     actualizarPresupuestoWeb,
     nuevoGastoWeb,
+    nuevoGastoWebFormulario,
     EditarHandle,
     BorrarHandle,
-    BorrarEtiquetasHandle
+    BorrarEtiquetasHandle,
+    CancelarHandle
 };
