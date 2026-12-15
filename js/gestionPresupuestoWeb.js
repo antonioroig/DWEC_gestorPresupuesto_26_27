@@ -219,8 +219,54 @@ function CancelarHandle() {
 
 function EditarHandleFormulario() {
     this.handleEvent = function (event) {
+        let plantillaFormulario = document.getElementById("formulario-template").content.cloneNode(true);
+        let formulario = plantillaFormulario.querySelector("form");
+
+        formulario.elements.descripcion.value = this.gasto.descripcion;
+        formulario.elements.valor.value = this.gasto.valor;
+        formulario.elements.fecha.value = new Date(this.gasto.fecha).toISOString().substring(0, 10);
+        formulario.elements.etiquetas.value = this.gasto.etiquetas.join(",");
+
+        let botonEditar = event.currentTarget;
+        botonEditar.disabled = true;
+
+        let handleSubmit = new SubmitEditarHandle();
+        handleSubmit.gasto = this.gasto;
+        formulario.addEventListener("submit", handleSubmit);
+
+        let handleCancelar = new CancelarHandle();
+        handleCancelar.formulario = formulario;
+        handleCancelar.boton = botonEditar;
+        formulario.querySelector("button.cancelar").addEventListener("click", handleCancelar);
+
+        botonEditar.parentNode.append(plantillaFormulario);
     };
 }
+function SubmitEditarHandle() {
+    this.handleEvent = function (event) {
+        event.preventDefault();
+        let formulario = event.currentTarget;
+
+        let descripcion = formulario.elements.descripcion.value;
+        let valor = Number(formulario.elements.valor.value);
+        let fecha = formulario.elements.fecha.value;
+        let etiquetas = formulario.elements.etiquetas.value
+            .split(",")
+            .map(e => e.trim())
+            .filter(e => e !== "");
+
+        this.gasto.actualizarValor(valor);
+        this.gasto.actualizarDescripcion(descripcion);
+        this.gasto.actualizarFecha(fecha);
+
+        // Sustituir las etiquetas anteriores por las del formulario
+        this.gasto.borrarEtiquetas(...this.gasto.etiquetas);
+        this.gasto.anyadirEtiquetas(...etiquetas);
+
+        repintar();
+    };
+}
+
 
 document.getElementById("anyadirgasto-formulario")
     .addEventListener("click", nuevoGastoWebFormulario);
@@ -243,6 +289,7 @@ export {
     SubmitNuevoGasto,
     EditarHandle,
     EditarHandleFormulario,
+    SubmitEditarHandle,
     BorrarHandle,
     BorrarEtiquetasHandle,
     CancelarHandle
