@@ -52,7 +52,8 @@ function mostrarGastoWeb(idElemento, gasto) {
     gastoPadre.append(botonBorrar)
 
     let botonEditarFormulario = document.createElement("button")
-    botonEditarFormulario.className = "gasto-editar"
+    botonEditarFormulario.className = "gasto-editar-formulario"
+    botonEditarFormulario.type = "button"
     botonEditarFormulario.textContent = "Editar (formulario)"
     gastoPadre.append(botonEditarFormulario)
 
@@ -229,44 +230,51 @@ function submitForm(event){
 
 function EditarHandleFormulario(){
     this.handleEvent = function(event){
-    let plantillaFormulario = document.getElementById("formulario-template")
+        let plantillaFormulario = document.getElementById("formulario-template")
 
-    let clone = plantillaFormulario.content.cloneNode(true);
+        let clone = plantillaFormulario.content.cloneNode(true);
 
-    let form = clone.querySelector("form")
+        let form = clone.querySelector("form")
 
-    form.elements.descripcion.value = this.gasto.descripcion
-    form.elements.valor.value = this.gasto.valor
-    form.elements.fecha.value = new Date(this.gasto.fecha).toLocaleDateString()
-    form.elements.etiquetas.value = this.gasto.etiquetas.join(',')
+        form.elements.descripcion.value = this.gasto.descripcion
+        form.elements.valor.value = this.gasto.valor
+        form.elements.fecha.value = this.gasto.obtenerPeriodoAgrupacion("dia")
+        form.elements.etiquetas.value = this.gasto.etiquetas.join(',')
 
-    let botonEnviar = document.createElement("button")
-    botonEnviar.textContent = "Editar"
+        let miSubmit = new SubmitEditarHandleFormulario()
+        miSubmit.gasto = this.gasto
+        form.addEventListener("submit", miSubmit)
 
+        let botonEditar = event.currentTarget
+        botonEditar.setAttribute('disabled','')
 
-
-    botonEnviar.addEventListener("click",miEdicion)
-
-
-    form.addEventListener("submit",function(event){
         
-    let descripcion = form.elements.descripcion.value
-    let valor = Number(form.elements.valor.value)
-    let fecha = form.elements.fecha.value
-    let etiqueta = form.elements.etiquetas.value.split(',')
+        let miCancelar = new CancelarHandleFormulario()
+        miCancelar.form = form
+        miCancelar.btnAnyadir = botonEditar
+        let btnCancelar = form.querySelector('button.cancelar') 
+        btnCancelar.addEventListener('click', miCancelar)
 
-    
-    this.gasto.actualizarDescripcion(descripcion)
-    this.gasto.actualizarValor(valor)
-    this.gasto.actualizarFecha(fecha)
-    this.gasto.anyadirEtiquetas(...etiqueta)
-    repintar()
-    })
-
-    repintar()
+        botonEditar.parentElement.append(clone)
     }
 }
 
+function SubmitEditarHandleFormulario(){
+    this.handleEvent = function(event){
+        event.preventDefault()
+        let form = event.currentTarget
+        let descripcion = form.elements.descripcion.value
+        let valor = Number(form.elements.valor.value)
+        let fecha = form.elements.fecha.value
+        let etiqueta = form.elements.etiquetas.value.split(',')
+
+        this.gasto.actualizarDescripcion(descripcion)
+        this.gasto.actualizarValor(valor)
+        this.gasto.actualizarFecha(fecha)
+        this.gasto.anyadirEtiquetas(...etiqueta)
+        repintar()
+    }
+}
 
 export{
     mostrarDatoEnId,
