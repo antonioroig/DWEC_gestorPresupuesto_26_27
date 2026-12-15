@@ -245,6 +245,57 @@ function CancelarHandleFormulario() {
 
 document.getElementById("anyadirgasto-formulario").addEventListener("click", nuevoGastoWebFormulario);
 
+function EditarHandleFormulario(){
+    this.handleEvent = function(event) {
+        
+        let plantillaFormulario = document.getElementById("formulario-template").content.cloneNode(true);
+
+        let formulario = plantillaFormulario.querySelector("form");
+
+        let btnEditarFormulario = event.currentTarget;
+
+        formulario.elements.descripcion.value = this.gasto.descripcion;
+        formulario.elements.valor.value = this.gasto.valor;
+        formulario.elements.fecha.value = new Date(this.gasto.fecha).toLocaleDateString('es');
+        formulario.elements.etiquetas.value = this.gasto.etiquetas.join(',');
+
+       
+        let miSubmit = new SubmitEditarHandle();
+        miSubmit.gasto = this.gasto;
+
+        formulario.addEventListener('submit', miSubmit);
+
+        let miCancelar = new CancelarHandleFormulario();
+        miCancelar.gasto = this.gasto;
+
+        formulario.addEventListener("click", miCancelar);
+
+
+        repintar();
+
+    }
+}
+
+function SubmitEditarHandle() {
+
+    this.handleEvent = function (event) {
+        event.preventDefault();
+
+        let form = event.currentTarget;
+
+        let descripcion = form.elements.descripcion.value;
+        let valor = Number(form.elements.valor.value);
+        let fecha = form.elements.fecha.value;
+        let etiquetas = form.elements.etiquetas.value.split(',');
+
+        this.gasto.actualizarDescripcion(descripcion);
+        this.gasto.actualizarValor(valor);
+        this.gasto.actualizarFecha(fecha);
+        this.gasto.anyadirEtiquetas(...etiquetas);
+
+        repintar();
+    };
+}
 
 export{
     mostrarDatoEnId,
