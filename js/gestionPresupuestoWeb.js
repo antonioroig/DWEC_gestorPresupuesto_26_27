@@ -93,6 +93,22 @@ function actualizarPresupuestoWeb() {
 document.getElementById("actualizarpresupuesto")
     .addEventListener("click", actualizarPresupuestoWeb);
 
+// nuevoGastoWeb \\
+function nuevoGastoWeb() {
+    const descripcion = prompt("Introduce la descripción del gasto:");
+    const valor = Number(prompt("Introduce el valor del gasto:"));
+    const fecha = prompt("Introduce la fecha (yyyy-mm-dd):");
+    const etiquetas = prompt("Introduce las etiquetas separadas por comas:").split(",");
+
+    const gasto = gestionPresupuesto.crearGasto(descripcion, valor, fecha, ...etiquetas);
+    gestionPresupuesto.anyadirGasto(gasto);
+    repintar();
+}
+
+document.getElementById("anyadirgasto")
+    .addEventListener("click", nuevoGastoWeb);
+
+
 export {
   mostrarDatoEnId,
   mostrarGastoWeb,
