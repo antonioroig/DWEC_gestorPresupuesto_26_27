@@ -125,6 +125,14 @@ function EditarHandle() {
     };
 }
 
+// BorrarHandle \\
+function BorrarHandle() {
+    this.handleEvent = function () {
+        gestionPresupuesto.borrarGasto(this.gasto.id);
+        repintar();
+    };
+}
+
 
 export {
   mostrarDatoEnId,
