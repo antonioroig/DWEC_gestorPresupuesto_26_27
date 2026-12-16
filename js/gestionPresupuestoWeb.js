@@ -124,6 +124,22 @@ function nuevoGastoWeb(){
   gp.anyadirGasto(gasto);
   repintar();
 }
+function enviarGastoFormulario(event) {
+    event.preventDefault();
+    let formulario = event.currentTarget;
+    let descripcion = formulario.elements.descripcion.value;
+    let valor = parseFloat(formulario.elements.valor.value);
+    let fecha = formulario.elements.fecha.value;
+    let etiquetasTexto = formulario.elements.etiquetas.value;
+    let etiquetas = etiquetasTexto ? etiquetasTexto.split(",") : [];
+
+    let gasto = new gp.CrearGasto(descripcion, valor, fecha, ...etiquetas);
+    gp.anyadirGasto(gasto);
+    repintar();
+    formulario.remove();
+    document.getElementById("anyadirgasto-formulario").removeAttribute("disabled");
+}
+
 function EditarHandle() {
   this.handleEvent = function () {
     const descripcion = prompt("Introduce la descripción:", this.gasto.descripcion);
