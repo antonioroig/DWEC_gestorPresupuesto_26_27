@@ -62,18 +62,6 @@ const botonEditar = document.createElement("button");
     botonBorrar.addEventListener("click", manejadorBorrar);
 
     divGasto.append(botonBorrar);
-
-
-    const botonEditarFormulario = document.createElement("button");
-    botonEditarFormulario.type = "button";
-    botonEditarFormulario.textContent = "Editar (formulario)";
-    botonEditarFormulario.className = "gasto-editar-formulario";
-
-    const manejadorEditarFormulario = new EditarHandleFormulario();
-    manejadorEditarFormulario.gasto = gasto;
-    botonEditarFormulario.addEventListener("click", manejadorEditarFormulario);
-
-    divGasto.append(botonEditarFormulario);
     
     elementoGasto.append(divGasto);
 }
@@ -232,7 +220,7 @@ function enviarFormularioHandle(event) {
 
 let botonFormulario = document.getElementById("anyadirgasto-formulario");
 botonFormulario.addEventListener("click", nuevoGastoWebFormulario);
-
+//Para poder realizar los cambios
 export{
     mostrarDatoEnId,
     mostrarGastoWeb,
