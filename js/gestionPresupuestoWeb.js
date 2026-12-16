@@ -154,6 +154,13 @@ function BorrarEtiquetasHandle() {
     repintar();
   };
 }
+function CancelarFormularioHandle() {
+    this.handleEvent = function () {
+        this.formulario.remove();
+        this.boton.removeAttribute("disabled");
+    };
+}
+
 const botonAnyadir = document.getElementById("anyadirgasto");
 botonAnyadir.addEventListener("click", nuevoGastoWeb);
 const botonActualizar = document.getElementById("actualizarpresupuesto");
