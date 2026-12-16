@@ -216,6 +216,31 @@ function EditarSubmitHandle() {
         repintar();
     };
 }
+function EditarHandleFormulario() {
+    this.handleEvent = function (event) {
+        let plantillaFormulario = document.getElementById("formulario-template").content.cloneNode(true);
+        let formulario = plantillaFormulario.querySelector("form");
+
+        formulario.elements.descripcion.value = this.gasto.descripcion;
+        formulario.elements.valor.value = this.gasto.valor;
+        formulario.elements.fecha.value = new Date(this.gasto.fecha).toISOString().substring(0, 10);
+        formulario.elements.etiquetas.value = this.gasto.etiquetas.join(",");
+
+        let enviarHandle = new EditarSubmitHandle();
+        enviarHandle.gasto = this.gasto;
+        formulario.addEventListener("submit", enviarHandle);
+
+        let botonEditar = event.currentTarget;
+        let botonCancelar = formulario.querySelector("button.cancelar");
+        let cancelarHandle = new CancelarFormularioHandle();
+        cancelarHandle.formulario = formulario;
+        cancelarHandle.boton = botonEditar;
+        botonCancelar.addEventListener("click", cancelarHandle);
+
+        botonEditar.setAttribute("disabled", "");
+        botonEditar.parentElement.appendChild(plantillaFormulario);
+    };
+}
 
 const botonAnyadir = document.getElementById("anyadirgasto");
 botonAnyadir.addEventListener("click", nuevoGastoWeb);
@@ -230,6 +255,8 @@ export {
     repintar,
     actualizarPresupuestoWeb,
     nuevoGastoWeb,
+    nuevoGastoWebFormulario,
+    EditarHandleFormulario,
     BorrarHandle,
     BorrarEtiquetasHandle
 }
