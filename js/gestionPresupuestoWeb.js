@@ -53,6 +53,17 @@ function mostrarGastoWeb(idElemento, gasto){
 
     deleteButton.addEventListener("click", miBorrar);
 
+    let editFormButton = document.createElement("button");
+    editFormButton.className = "gasto-editar-formulario";
+    editFormButton.type = "button";
+    editFormButton.textContent = "Editar (formulario)";
+    divGasto.append(editFormButton);
+
+    let miEdicionForm = new EditarHandleFormulario();
+    miEdicionForm.gasto = gasto;
+
+    editFormButton.addEventListener("click", miEdicionForm);
+
     for(let etiqueta of gasto.etiquetas){
 
         let spanGastoEtiquetas = document.createElement("span");
@@ -245,9 +256,10 @@ function CancelarHandleFormulario() {
 
 document.getElementById("anyadirgasto-formulario").addEventListener("click", nuevoGastoWebFormulario);
 
-function EditarHandleFormulario(){
-    this.handleEvent = function(event) {
-        
+function EditarHandleFormulario() {
+
+    this.handleEvent = function (event) {
+
         let plantillaFormulario = document.getElementById("formulario-template").content.cloneNode(true);
 
         let formulario = plantillaFormulario.querySelector("form");
@@ -256,24 +268,26 @@ function EditarHandleFormulario(){
 
         formulario.elements.descripcion.value = this.gasto.descripcion;
         formulario.elements.valor.value = this.gasto.valor;
-        formulario.elements.fecha.value = new Date(this.gasto.fecha).toLocaleDateString('es');
+        formulario.elements.fecha.value = new Date(this.gasto.fecha).toISOString().slice(0, 10);
         formulario.elements.etiquetas.value = this.gasto.etiquetas.join(',');
 
-       
         let miSubmit = new SubmitEditarHandle();
         miSubmit.gasto = this.gasto;
 
         formulario.addEventListener('submit', miSubmit);
 
+        let btnCancelar = formulario.querySelector('button.cancelar');
+
         let miCancelar = new CancelarHandleFormulario();
-        miCancelar.gasto = this.gasto;
+        miCancelar.formulario = formulario;
+        miCancelar.btnAnyadir = btnEditarFormulario;
 
-        formulario.addEventListener("click", miCancelar);
+        btnCancelar.addEventListener('click', miCancelar);
 
+        btnEditarFormulario.setAttribute('disabled', '');
 
-        repintar();
-
-    }
+        btnEditarFormulario.after(plantillaFormulario);
+    };
 }
 
 function SubmitEditarHandle() {
@@ -307,5 +321,6 @@ export{
     EditarHandle,
     BorrarHandle,
     BorrarEtiquetasHandle,
-    nuevoGastoWebFormulario
+    nuevoGastoWebFormulario,
+    EditarHandleFormulario
 }
