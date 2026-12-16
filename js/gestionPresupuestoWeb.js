@@ -194,6 +194,13 @@ function nuevoGastoWebFormulario(event){
 
 }
 
+function CancelarHandle() {
+    this.handleEvent = function () {
+        this.formulario.remove();
+        this.boton.disabled = false;
+    };
+}
+
 export{
     mostrarDatoEnId,
     mostrarGastoWeb,
