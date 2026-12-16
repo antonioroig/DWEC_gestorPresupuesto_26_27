@@ -174,6 +174,26 @@ function BorrarEtiquetasHandle() {
     };
 }
 
+function nuevoGastoWebFormulario(event){
+    let plantillaFormulario = document.getElementById("formulario-template").content.cloneNode(true);
+    
+    let formulario = plantillaFormulario.querySelector("form");
+
+    let botonAnyadirFormulario = event.currentTarget;
+    botonAnyadirFormulario.disabled = true;
+
+    formulario.addEventListener("submit", enviarFormularioHandle);
+
+    let botonCancelar = formulario.querySelector("button.cancelar");
+    let manejadorCancelar = new CancelarHandle();
+    manejadorCancelar.formulario = formulario;
+    manejadorCancelar.boton = botonAnyadirFormulario;
+    botonCancelar.addEventListener("click", manejadorCancelar);
+
+    document.getElementById("controlesprincipales").append(plantillaFormulario);
+
+}
+
 export{
     mostrarDatoEnId,
     mostrarGastoWeb,
