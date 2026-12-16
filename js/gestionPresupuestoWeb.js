@@ -54,12 +54,18 @@ function mostrarGastoWeb(idElemento, gasto){
     botonBorrar.type = "button";
     botonBorrar.textContent = "Borrar";
     botonBorrar.classList.add("gasto-borrar");
-
     const borrarHandle = new BorrarHandle();
     borrarHandle.gasto = gasto;
     botonBorrar.addEventListener("click", borrarHandle);
     divGasto.appendChild(botonBorrar);
-
+    const botonEditarFormulario = document.createElement("button");
+    botonEditarFormulario.type = "button";
+    botonEditarFormulario.textContent = "Editar (formulario)";
+    botonEditarFormulario.classList.add("gasto-editar-formulario");
+    const editarFormularioHandle = new EditarHandleFormulario();
+    editarFormularioHandle.gasto = gasto;
+    botonEditarFormulario.addEventListener("click", editarFormularioHandle);
+    divGasto.appendChild(botonEditarFormulario);
     contenedor.appendChild(divGasto);
     
 }
