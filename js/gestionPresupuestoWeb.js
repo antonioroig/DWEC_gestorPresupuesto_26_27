@@ -194,12 +194,32 @@ function nuevoGastoWebFormulario(event){
 
 }
 
+
 function CancelarHandle() {
     this.handleEvent = function () {
         this.formulario.remove();
         this.boton.disabled = false;
     };
 }
+
+function enviarFormularioHandle(event) {
+    event.preventDefault();
+    let formulario = event.currentTarget;
+
+    let descripcion = formulario.elements.descripcion.value;
+    let valor = Number(formulario.elements.valor.value);
+    let fecha = formulario.elements.fecha.value;
+    let etiquetas = formulario.elements.etiquetas.value.split(",");
+
+    let gasto = new gP.CrearGasto(descripcion, valor, fecha, ...etiquetas);
+    gP.anyadirGasto(gasto);
+    repintar();
+
+    document.getElementById("anyadirgasto-formulario").disabled = false;
+}
+
+let botonFormulario = document.getElementById("anyadirgasto-formulario");
+botonFormulario.addEventListener("click", nuevoGastoWebFormulario);
 
 export{
     mostrarDatoEnId,
