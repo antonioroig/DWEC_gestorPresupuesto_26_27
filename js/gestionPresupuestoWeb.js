@@ -54,49 +54,6 @@ function mostrarGastoWeb(idElemento, gasto) {
     botonBorrar.addEventListener("click", manejadorBorrar);
     divGasto.append(botonBorrar);
 
-    contenedor.append(divGasto);
-}
-
-// mostrarGastoWeb \\
-function mostrarGastoWeb(idElemento, gasto) {
-    const contenedor = document.getElementById(idElemento);
-
-    const divGasto = document.createElement("div");
-    divGasto.classList.add("gasto");
-
-    divGasto.append(crearElemento("div", "gasto-descripcion", gasto.descripcion));
-    const fecha = new Date(gasto.fecha).toLocaleDateString();
-    divGasto.append(crearElemento("div", "gasto-fecha", fecha));
-    divGasto.append(crearElemento("div", "gasto-valor", gasto.valor));
-
-    const divEtiquetas = document.createElement("div");
-    divEtiquetas.classList.add("gasto-etiquetas");
-    for (const etiqueta of gasto.etiquetas) {
-        const spanEtiqueta = crearElemento("span", "gasto-etiquetas-etiqueta", etiqueta);
-
-        const manejadorEtiqueta = new BorrarEtiquetasHandle();
-        manejadorEtiqueta.gasto = gasto;
-        manejadorEtiqueta.etiqueta = etiqueta;
-        spanEtiqueta.addEventListener("click", manejadorEtiqueta);
-
-        divEtiquetas.append(spanEtiqueta);
-    }
-    divGasto.append(divEtiquetas);
-
-    const botonEditar = crearElemento("button", "gasto-editar", "Editar");
-    botonEditar.type = "button";
-    const manejadorEditar = new EditarHandle();
-    manejadorEditar.gasto = gasto;
-    botonEditar.addEventListener("click", manejadorEditar);
-    divGasto.append(botonEditar);
-
-    const botonBorrar = crearElemento("button", "gasto-borrar", "Borrar");
-    botonBorrar.type = "button";
-    const manejadorBorrar = new BorrarHandle();
-    manejadorBorrar.gasto = gasto;
-    botonBorrar.addEventListener("click", manejadorBorrar);
-    divGasto.append(botonBorrar);
-
     const botonEditarFormulario = crearElemento("button", "gasto-editar-formulario", "Editar (formulario)");
     botonEditarFormulario.type = "button";
     const manejadorEditarFormulario = new EditarHandleFormulario();
@@ -105,6 +62,37 @@ function mostrarGastoWeb(idElemento, gasto) {
     divGasto.append(botonEditarFormulario);
 
     contenedor.append(divGasto);
+}
+
+// mostrarGastosAgrupadosEnWeb \\
+function mostrarGastosAgrupadosWeb(idElemento, agrup, periodo) {
+    const contenedor = document.getElementById(idElemento);
+
+    const nombresPeriodo = { mes: "mes", dia: "día", anyo: "año" };
+
+    const divAgrupacion = document.createElement("div");
+    divAgrupacion.classList.add("agrupacion");
+    
+    const titulo = document.createElement("h1");
+    titulo.textContent = "Gastos agrupados por " + nombresPeriodo[periodo];
+    divAgrupacion.append(titulo);
+    
+    for (const [clave, valor] of Object.entries(agrup)) {
+        const divDato = document.createElement("div");
+        divDato.classList.add("agrupacion-dato");
+        
+        const spanClave = document.createElement("span");
+        spanClave.classList.add("agrupacion-dato-clave");
+        spanClave.textContent = clave;
+
+        const spanValor = document.createElement("span");
+        spanValor.classList.add("agrupacion-dato-valor");
+        spanValor.textContent = valor;
+        
+        divDato.append(spanClave, spanValor); 
+        divAgrupacion.append(divDato);
+    }
+    contenedor.append(divAgrupacion);
 }
 
 // repintar \\
