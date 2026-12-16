@@ -197,6 +197,25 @@ function CancelarFormularioHandle() {
         this.boton.removeAttribute("disabled");
     };
 }
+function EditarSubmitHandle() {
+    this.handleEvent = function (event) {
+        event.preventDefault();
+        let formulario = event.currentTarget;
+        let descripcion = formulario.elements.descripcion.value;
+        let valor = parseFloat(formulario.elements.valor.value);
+        let fecha = formulario.elements.fecha.value;
+        let etiquetasTexto = formulario.elements.etiquetas.value;
+
+        this.gasto.actualizarDescripcion(descripcion);
+        this.gasto.actualizarValor(valor);
+        this.gasto.actualizarFecha(fecha);
+        this.gasto.borrarEtiquetas(...this.gasto.etiquetas);
+        if (etiquetasTexto.trim() !== "") {
+            this.gasto.anyadirEtiquetas(...etiquetasTexto.split(","));
+        }
+        repintar();
+    };
+}
 
 const botonAnyadir = document.getElementById("anyadirgasto");
 botonAnyadir.addEventListener("click", nuevoGastoWeb);
