@@ -207,6 +207,53 @@ function nuevoGastoWebFormulario(evento) {
 document.getElementById("anyadirgasto-formulario")
     .addEventListener("click", nuevoGastoWebFormulario);
 
+// manejador del submit del formulario de edición \\
+function EnviarFormularioEditarHandle() {
+    this.handleEvent = function (evento) {
+        evento.preventDefault();
+        const formulario = evento.currentTarget;
+
+        const descripcion = formulario.elements.descripcion.value;
+        const valor = Number(formulario.elements.valor.value);
+        const fecha = formulario.elements.fecha.value;
+        const etiquetas = formulario.elements.etiquetas.value.split(",");
+
+        this.gasto.actualizarValor(valor);
+        this.gasto.actualizarDescripcion(descripcion);
+        this.gasto.actualizarFecha(fecha);
+        this.gasto.anyadirEtiquetas(...etiquetas);
+
+        repintar();
+    };
+}
+
+// EditarHandleFormulario \\
+function EditarHandleFormulario() {
+    this.handleEvent = function (evento) {
+        const plantillaFormulario = document.getElementById("formulario-template").content.cloneNode(true);
+        const formulario = plantillaFormulario.querySelector("form");
+
+        formulario.elements.descripcion.value = this.gasto.descripcion;
+        formulario.elements.valor.value = this.gasto.valor;
+        formulario.elements.fecha.value = new Date(this.gasto.fecha).toISOString().substring(0, 10);
+        formulario.elements.etiquetas.value = this.gasto.etiquetas.join(",");
+
+        const manejadorEnviar = new EnviarFormularioEditarHandle();
+        manejadorEnviar.gasto = this.gasto;
+        formulario.addEventListener("submit", manejadorEnviar);
+
+        const botonCancelar = formulario.querySelector("button.cancelar");
+        const manejadorCancelar = new CancelarFormularioHandle();
+        manejadorCancelar.formulario = formulario;
+        manejadorCancelar.boton = evento.currentTarget;
+        botonCancelar.addEventListener("click", manejadorCancelar);
+
+        evento.currentTarget.setAttribute("disabled", "");
+
+        evento.currentTarget.parentNode.append(plantillaFormulario);
+    };
+}
+
 
 export {
   mostrarDatoEnId,
