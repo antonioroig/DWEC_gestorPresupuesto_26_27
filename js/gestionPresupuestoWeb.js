@@ -252,7 +252,7 @@ function EditarHandleFormulario() {
         manejadorCancelar.formulario = formulario;
         manejadorCancelar.boton = botonEditarFormulario;
         botonCancelar.addEventListener("click", manejadorCancelar);
-
+        //Hemos cambiado esta linea
         document.getElementById("controlesprincipales").append(plantillaFormulario);
     };
 }
