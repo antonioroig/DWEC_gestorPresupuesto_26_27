@@ -134,6 +134,52 @@ document
     .getElementById("anyadirgasto")
     .addEventListener("click", nuevoGastoWeb);
 
+function enviarGastoFormulario(event) {
+    event.preventDefault();
+
+    const formulario = event.currentTarget;
+
+    const descripcion = formulario.elements.descripcion.value;
+    const valor = parseFloat(formulario.elements.valor.value);
+    const fecha = formulario.elements.fecha.value;
+    const etiquetas = formulario.elements.etiquetas.value.split(",");
+
+    const gasto = new gestion.CrearGasto(descripcion, valor, fecha, ...etiquetas);
+    gestion.anyadirGasto(gasto);
+    repintar();
+
+    formulario.remove();
+    document.getElementById("anyadirgasto-formulario").removeAttribute("disabled");
+}
+
+function CancelarFormularioHandle() {
+    this.handleEvent = function () {
+        this.formulario.remove();
+        this.boton.removeAttribute("disabled");
+    };
+}
+
+function nuevoGastoWebFormulario(event) {
+    let plantillaFormulario = document.getElementById("formulario-template").content.cloneNode(true);
+    var formulario = plantillaFormulario.querySelector("form");
+
+    formulario.addEventListener("submit", enviarGastoFormulario);
+
+    const botonCancelar = formulario.querySelector("button.cancelar");
+    const cancelar = new CancelarFormularioHandle();
+    cancelar.formulario = formulario;
+    cancelar.boton = event.currentTarget;
+    botonCancelar.addEventListener("click", cancelar);
+
+    event.currentTarget.setAttribute("disabled", "");
+
+    document.getElementById("controlesprincipales").append(plantillaFormulario);
+}
+
+document
+    .getElementById("anyadirgasto-formulario")
+    .addEventListener("click", nuevoGastoWebFormulario);
+
 function EditarHandle() {
     this.handleEvent = function () {
         const descripcion = prompt("Descripción del gasto:", this.gasto.descripcion);
@@ -177,6 +223,9 @@ export {
     repintar,
     actualizarPresupuestoWeb,
     nuevoGastoWeb,
+    nuevoGastoWebFormulario,
+    enviarGastoFormulario,
+    CancelarFormularioHandle,
     EditarHandle,
     BorrarHandle,
     BorrarEtiquetasHandle
