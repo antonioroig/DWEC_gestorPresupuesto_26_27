@@ -206,11 +206,12 @@ function EditarHandleFormulario() {
 
         let cancelarHandle = new CancelarHandle();
         cancelarHandle.formulario = formulario;
-        cancelarHandle.boton = null;
+cancelarHandle.boton = event.currentTarget;
 
         botonCancelar.addEventListener("click", cancelarHandle);
         let gastoHTML = event.currentTarget.closest(".gasto");
         gastoHTML.append(plantillaFormulario);
+        event.currentTarget.disabled = true;
     };
 }
 function EditarSubmitHandle() {
