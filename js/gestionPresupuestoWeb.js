@@ -55,7 +55,12 @@ function mostrarGastoWeb(idElemento, gasto) {
     borrar.gasto = gasto;
     botonBorrar.addEventListener("click", borrar);
 
-    contenedor.append(descripcion, fecha, valor, etiquetas, botonEditar, botonBorrar);
+    const botonEditarFormulario = document.createElement("button");
+    botonEditarFormulario.type = "button";
+    botonEditarFormulario.classList.add("gasto-editar-formulario");
+    botonEditarFormulario.textContent = "Editar (formulario)";
+
+    contenedor.append(descripcion, fecha, valor, etiquetas, botonEditar, botonBorrar, botonEditarFormulario);
     destino.append(contenedor);
 }
 
