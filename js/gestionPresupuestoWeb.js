@@ -146,6 +146,16 @@ export function mostrarGastoWeb(idElemento, gasto) {
     }
     divGasto.appendChild(divEtiquetas);
 
+    const btnEditarForm = document.createElement("button");
+    btnEditarForm.type = "button";
+    btnEditarForm.className = "gasto-editar-formulario";
+    btnEditarForm.textContent = "Editar (formulario)";
+
+    const editarFormHandler = new EditarHandleFormulario();
+    editarFormHandler.gasto = gasto;
+    btnEditarForm.addEventListener("click", editarFormHandler);
+    divGasto.appendChild(btnEditarForm);
+
     const btnEditar = document.createElement("button");
     btnEditar.type = "button";
     btnEditar.className = "gasto-editar";
@@ -205,4 +215,115 @@ export function mostrarGastosAgrupadosWeb(idElemento, agrup, periodo) {
     }
 
     contenedor.appendChild(divAgrupacion);
+}
+function CancelarHandle() {
+  this.handleEvent = function (evento) {
+    this.formulario.remove();
+    this.boton.removeAttribute("disabled");
+  };
+}
+
+function nuevoGastoSubmitHandle(evento) {
+  evento.preventDefault();
+
+  let form = evento.currentTarget;
+  let descripcion = form.elements.descripcion.value;
+  let valor = Number(form.elements.valor.value);
+  let fecha = form.elements.fecha.value;
+  let etiquetasTexto = form.elements.etiquetas.value;
+  let etiquetas = etiquetasTexto.trim() !== ""
+    ? etiquetasTexto.split(",").map((et) => et.trim()).filter((et) => et !== "")
+    : [];
+
+  let gasto = new gesPres.CrearGasto(descripcion, valor, fecha, ...etiquetas);
+  gesPres.anyadirGasto(gasto);
+
+  repintar();
+
+  form.remove();
+  document.getElementById("anyadirgasto-formulario").removeAttribute("disabled");
+}
+
+export function nuevoGastoWebFormulario() {
+  let plantillaFormulario = document
+    .getElementById("formulario-template")
+    .content.cloneNode(true);
+  let formulario = plantillaFormulario.querySelector("form");
+
+  formulario.addEventListener("submit", nuevoGastoSubmitHandle);
+
+  let btnCancelar = formulario.querySelector("button.cancelar");
+  let manejadorCancelar = new CancelarHandle();
+  manejadorCancelar.formulario = formulario;
+  manejadorCancelar.boton = document.getElementById("anyadirgasto-formulario");
+  btnCancelar.addEventListener("click", manejadorCancelar);
+
+  document.getElementById("anyadirgasto-formulario").setAttribute("disabled", "");
+
+  document.getElementById("controlesprincipales").append(plantillaFormulario);
+}
+
+function EditarFormularioSubmitHandle() {
+  this.handleEvent = function (evento) {
+    evento.preventDefault();
+
+    let form = evento.currentTarget;
+    let descripcion = form.elements.descripcion.value;
+    let valor = Number(form.elements.valor.value);
+    let fecha = form.elements.fecha.value;
+    let etiquetasTexto = form.elements.etiquetas.value;
+    let etiquetas = etiquetasTexto.trim() !== ""
+      ? etiquetasTexto.split(",").map((et) => et.trim()).filter((et) => et !== "")
+      : [];
+
+    this.gasto.actualizarDescripcion(descripcion);
+    if (!Number.isNaN(valor)) {
+      this.gasto.actualizarValor(valor);
+    }
+    this.gasto.actualizarFecha(fecha);
+
+    if (Array.isArray(this.gasto.etiquetas) && typeof this.gasto.borrarEtiquetas === "function") {
+      const actuales = [...this.gasto.etiquetas];
+      if (actuales.length > 0) {
+        this.gasto.borrarEtiquetas(...actuales);
+      }
+    }
+    if (etiquetas.length > 0 && typeof this.gasto.anyadirEtiquetas === "function") {
+      this.gasto.anyadirEtiquetas(...etiquetas);
+    }
+
+    repintar();
+  };
+}
+
+export function EditarHandleFormulario() {
+  this.handleEvent = function (evento) {
+    let plantillaFormulario = document
+      .getElementById("formulario-template")
+      .content.cloneNode(true);
+    let formulario = plantillaFormulario.querySelector("form");
+
+    formulario.elements.descripcion.value = this.gasto.descripcion;
+    formulario.elements.valor.value = this.gasto.valor;
+    formulario.elements.fecha.value = new Date(this.gasto.fecha)
+      .toISOString()
+      .slice(0, 10);
+    formulario.elements.etiquetas.value = Array.isArray(this.gasto.etiquetas)
+      ? this.gasto.etiquetas.join(",")
+      : "";
+
+    let manejadorSubmit = new EditarFormularioSubmitHandle();
+    manejadorSubmit.gasto = this.gasto;
+    formulario.addEventListener("submit", manejadorSubmit);
+
+    let btnCancelar = formulario.querySelector("button.cancelar");
+    let manejadorCancelar = new CancelarHandle();
+    manejadorCancelar.formulario = formulario;
+    manejadorCancelar.boton = evento.currentTarget;
+    btnCancelar.addEventListener("click", manejadorCancelar);
+
+    evento.currentTarget.setAttribute("disabled", "");
+
+    evento.currentTarget.after(plantillaFormulario);
+  };
 }

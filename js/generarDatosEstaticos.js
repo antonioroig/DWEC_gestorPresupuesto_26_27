@@ -43,3 +43,8 @@ listarYMostrar("listado-gastos-filtrado-4", { valorMaximo: 50, etiquetas: ["comi
 gpw.mostrarGastosAgrupadosWeb("agrupacion-dia", gp.agruparGastos("dia"), "dia");
 gpw.mostrarGastosAgrupadosWeb("agrupacion-mes", gp.agruparGastos("mes"), "mes");
 gpw.mostrarGastosAgrupadosWeb("agrupacion-anyo", gp.agruparGastos("anyo"), "anyo");
+// 7. Asociar manejador de eventos al botón de añadir gasto mediante formulario
+const btnAnyadirFormulario = document.getElementById("anyadirgasto-formulario");
+if (btnAnyadirFormulario) {
+    btnAnyadirFormulario.addEventListener("click", gpw.nuevoGastoWebFormulario);
+}
