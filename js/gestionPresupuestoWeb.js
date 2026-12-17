@@ -43,10 +43,12 @@ function mostrarGastoWeb(idElemento, gasto) {
     botonEditar.className = "gasto-editar";
     botonEditar.textContent = "Editar";
 
+    
     let editarHandle = new EditarHandle();
     editarHandle.gasto = gasto;
     botonEditar.addEventListener("click", editarHandle);
 
+    
     let botonBorrar = document.createElement("button");
     botonBorrar.type = "button";
     botonBorrar.className = "gasto-borrar";
@@ -176,6 +178,54 @@ function EditarHandle() {
         repintar();
     };
 }
+function EditarHandleFormulario() {
+    this.handleEvent = function (event) {
+        let plantillaFormulario = document.getElementById("formulario-template").content.cloneNode(true);
+
+        let formulario = plantillaFormulario.querySelector("form");
+
+        formulario.elements.descripcion.value = this.gasto.descripcion;
+        formulario.elements.valor.value = this.gasto.valor;
+        formulario.elements.fecha.value = new Date(this.gasto.fecha).toISOString().slice(0, 10);
+        formulario.elements.etiquetas.value = this.gasto.etiquetas.join(",");
+
+        let editarSubmitHandle = new EditarSubmitHandle();
+        editarSubmitHandle.gasto = this.gasto;
+
+        formulario.addEventListener("submit", editarSubmitHandle);
+
+        let botonCancelar = formulario.querySelector("button.cancelar");
+
+        let cancelarHandle = new CancelarHandle();
+        cancelarHandle.formulario = formulario;
+        cancelarHandle.boton = null;
+
+        botonCancelar.addEventListener("click", cancelarHandle);
+        let gastoHTML = event.currentTarget.closest(".gasto");
+        gastoHTML.append(plantillaFormulario);
+    };
+}
+function EditarSubmitHandle() {
+    this.handleEvent = function (event) {
+        event.preventDefault();
+
+        let formulario = event.currentTarget;
+
+        let descripcion = formulario.elements.descripcion.value;
+        let valor = Number(formulario.elements.valor.value);
+        let fecha = formulario.elements.fecha.value;
+        let etiquetas = formulario.elements.etiquetas.value.split(",");
+
+        this.gasto.actualizarDescripcion(descripcion);
+        this.gasto.actualizarValor(valor);
+        this.gasto.actualizarFecha(fecha);
+
+        this.gasto.borrarEtiquetas(...this.gasto.etiquetas);
+        this.gasto.anyadirEtiquetas(...etiquetas);
+
+        repintar();
+    };
+}
 function BorrarHandle() {
 
     this.handleEvent = function () {
@@ -194,6 +244,49 @@ function BorrarEtiquetasHandle() {
         repintar();
     };
 }
+function nuevoGastoWebFormulario(event) {
+    let plantillaFormulario = document.getElementById("formulario-template").content.cloneNode(true);
+
+    let formulario = plantillaFormulario.querySelector("form");
+    formulario.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        let descripcion = formulario.elements.descripcion.value;
+        let valor = Number(formulario.elements.valor.value);
+        let fecha = formulario.elements.fecha.value;
+        let etiquetas = formulario.elements.etiquetas.value.split(",");
+
+        let gasto = new gp.CrearGasto(descripcion, valor, fecha, ...etiquetas);
+
+        gp.anyadirGasto(gasto);
+        repintar();
+
+        document.getElementById("anyadirgasto-formulario").disabled = false;
+        formulario.remove();
+    });
+    let botonCancelar = formulario.querySelector("button.cancelar");
+
+    let cancelarHandle = new CancelarHandle();
+    cancelarHandle.formulario = formulario;
+    cancelarHandle.boton = event.currentTarget;
+
+    botonCancelar.addEventListener("click", cancelarHandle);
+    event.currentTarget.disabled = true;
+
+    document.getElementById("controlesprincipales").append(plantillaFormulario);
+}
+function CancelarHandle() {
+    this.handleEvent = function () {
+        this.formulario.remove();
+
+        if (this.boton !== null) {
+            this.boton.disabled = false;
+        }
+    };
+}
+let botonAnyadirGastoFormulario = document.getElementById("anyadirgasto-formulario");
+
+botonAnyadirGastoFormulario.addEventListener("click", nuevoGastoWebFormulario);
 export {
     mostrarDatoEnId,
     mostrarGastoWeb,
