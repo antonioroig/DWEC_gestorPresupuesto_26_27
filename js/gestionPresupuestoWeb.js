@@ -43,12 +43,19 @@ function mostrarGastoWeb(idElemento, gasto) {
     botonEditar.className = "gasto-editar";
     botonEditar.textContent = "Editar";
 
-    
+    let botonEditarFormulario = document.createElement("button");
+    botonEditarFormulario.type = "button";
+    botonEditarFormulario.className = "gasto-editar-formulario";
+    botonEditarFormulario.textContent = "Editar (formulario)";
+
     let editarHandle = new EditarHandle();
     editarHandle.gasto = gasto;
     botonEditar.addEventListener("click", editarHandle);
 
-    
+    let editarHandleFormulario = new EditarHandleFormulario();
+    editarHandleFormulario.gasto = gasto;
+    botonEditarFormulario.addEventListener("click", editarHandleFormulario);
+
     let botonBorrar = document.createElement("button");
     botonBorrar.type = "button";
     botonBorrar.className = "gasto-borrar";
@@ -63,6 +70,7 @@ function mostrarGastoWeb(idElemento, gasto) {
     divGasto.appendChild(valor);
     divGasto.appendChild(etiquetas);
     divGasto.appendChild(botonEditar);
+    divGasto.appendChild(botonEditarFormulario);
     divGasto.appendChild(botonBorrar);
     elem.appendChild(divGasto);
 }
